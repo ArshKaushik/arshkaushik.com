@@ -124,7 +124,7 @@ Built and verified as three separate phases against Figma references at each wid
 
 On `main`: the particle sand reveal, the Selected work / About sidebar switcher, the About page (desktop + mobile) and its machine-readable layer, the redesigned bottom nav pill, and Vercel Speed Insights.
 
-**In progress on `v1.4.1-resumeRoute`:** a designed, on-site résumé route to replace the Google Drive PDF link (not started yet). Already on the branch: `posthog-js` updated to 1.438.13 with the `2026-08-30` defaults, the `pd-portfolio-review` agent skill, and "product designer" role wording in two case studies. Not on `main` or the live site yet.
+**In progress on `v1.4.1-resumeRoute`:** a designed, on-site résumé route to replace the Google Drive PDF link (not started yet). Already on the branch: `posthog-js` updated to 1.438.13 with the `2026-08-30` defaults, the `pd-portfolio-review` agent skill, "product designer" role wording in two case studies, and the nav's Resume link pointed at the updated résumé PDF on Google Drive. Not on `main` or the live site yet.
 
 **Testing on a phone:** run `pnpm dev`, put the phone on the same Wi-Fi and open `http://Nimbus-3.local:3000` (the Mac's Bonjour name, allowed via `allowedDevOrigins` in `next.config.ts`).
 
