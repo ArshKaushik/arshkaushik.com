@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { navLinkClassName } from "@/components/ui/NavLink";
 
-// Below 900px, opening a case study replaces Sidebar's bottom pill with this
+// Below 900px, opening a case study or the résumé replaces Sidebar's bottom pill with this
 // "Back" pill (Figma node 492:64765) — same dashed/shadow/positioning treatment,
 // just centered on one item instead of spread between identity + 4 links.
 // `min-[900px]:hidden` because at >=900px the case study goes back to being an
@@ -17,8 +17,8 @@ type Props = (
     | { href: string; onClick?: undefined }
     | { href?: undefined; onClick: () => void }
 ) & {
-    // Only CaseStudyOverlay passes this — it's the same `open` boolean already
-    // driving the card's own slide-up/fade (see CaseStudyOverlay.tsx), reused
+    // Only Overlay passes this — it's the same `open` boolean already
+    // driving the card's own slide-up/fade (see Overlay.tsx), reused
     // here so this pill enters/exits in sync with it instead of just
     // instantly covering Sidebar's pill the moment the overlay mounts.
     // Omitted entirely by the standalone page below, which has no "opening"
