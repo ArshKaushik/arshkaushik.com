@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { identity, navLinks, pageNavLinks } from "@/lib/content";
@@ -13,13 +14,27 @@ export default function Sidebar() {
     // takes the bottom pill's exact spot (fixed bottom-5 left-1/2). The pill
     // isn't rendered there at all rather than left underneath by stacking
     // order (z-40 vs BackNav's z-50), which is fragile on real touch hardware.
-    const isCaseStudyRoute = pathname.startsWith("/work/");
-    const current = currentPageHref(pathname);
+    // The résumé (/resume) gets the same treatment: its overlay brings its own
+    // BackNav pill too.
+    const isResumeRoute = pathname.startsWith("/resume");
+    const isOverlayRoute = pathname.startsWith("/work/") || isResumeRoute;
+
+    // The résumé overlay opens over whichever page you were on (home or
+    // About), so the highlighted link should stay on THAT page. Mapping
+    // /resume itself would always say "/" — wrong when it was opened from
+    // About. So remember the last page that wasn't the résumé.
+    // Setting state while rendering is React's documented way to update state
+    // from a changed value (here, the pathname) without an extra effect pass.
+    const [lastPage, setLastPage] = useState(() => currentPageHref(pathname));
+    if (!isResumeRoute && currentPageHref(pathname) !== lastPage) {
+        setLastPage(currentPageHref(pathname));
+    }
+    const current = isResumeRoute ? lastPage : currentPageHref(pathname);
 
     return (
         <>
             {/* Below 900px: identity + current page + native dropdown. */}
-            <BottomNavPill hideBottomPill={isCaseStudyRoute} />
+            <BottomNavPill hideBottomPill={isOverlayRoute} />
 
             {/* 900px and up: the sticky sidebar column. */}
             <aside className="sticky top-0 z-40 hidden h-screen w-[260px] shrink-0 flex-col items-start justify-between gap-6 bg-page px-10 pt-11 pb-10 min-[900px]:flex">
@@ -52,7 +67,19 @@ export default function Sidebar() {
                         <NavLink
                             key={link.label}
                             href={link.href}
-                            target="_blank"
+                            // On-site links (Resume → /resume) stay in this
+                            // tab so the click opens the overlay; external
+                            // ones open a new tab.
+                            target={
+                                link.href.startsWith("/") ? undefined : "_blank"
+                            }
+                            // scroll={false} for the on-site ones, same fix
+                            // and reason as CaseStudyCard.tsx: Next would
+                            // otherwise scroll the page behind the fixed
+                            // overlay to its bottom (and back on close).
+                            scroll={
+                                link.href.startsWith("/") ? false : undefined
+                            }
                         >
                             {link.label}
                         </NavLink>

@@ -43,7 +43,7 @@ export const education: {
 ];
 
 export const navLinks: { label: string; href: string }[] = [
-    { label: "Resume", href: "https://drive.google.com/file/d/1P6rs0eU1wB2YHP9HLQsvtNoV-7IJ1bXM/view?usp=sharing" },
+    { label: "Resume", href: "/resume" },
     { label: "LinkedIn", href: "https://www.linkedin.com/in/arshkaushik21/" },
     { label: "GitHub", href: "https://github.com/ArshKaushik" },
     { label: "Email", href: "mailto:arshkaushik21@gmail.com" },

@@ -86,7 +86,7 @@ export const resumeExperience: ResumeRole[] = [
     {
         company: "Precisely",
         title: "Product Designer & Engineer",
-        dates: "April 2024 - July 2025",
+        dates: "April 2024 - Aug 2025",
         location: "India",
         points: [
             {
@@ -106,7 +106,7 @@ export const resumeExperience: ResumeRole[] = [
     {
         company: "DWA",
         title: "Product Designer",
-        dates: "April 2023  - April 2024",
+        dates: "April 2023 - April 2024",
         location: "Remote",
         points: [
             {
