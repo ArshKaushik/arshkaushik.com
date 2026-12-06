@@ -116,7 +116,12 @@ function body(): string {
         out.push(`- ${link.label}: ${new URL(link.href, siteUrl).href}`);
     }
     for (const link of navLinks) {
-        out.push(`- ${link.label}: ${link.href.replace(/^mailto:/, "")}`);
+        // On-site links (the résumé, /resume) get the full URL, like the page
+        // links above; external ones are printed as-is, minus any mailto:.
+        const href = link.href.startsWith("/")
+            ? new URL(link.href, siteUrl).href
+            : link.href.replace(/^mailto:/, "");
+        out.push(`- ${link.label}: ${href}`);
     }
 
     return out.join("\n") + "\n";

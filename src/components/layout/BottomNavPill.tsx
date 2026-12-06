@@ -33,7 +33,11 @@ export default function BottomNavPill({
     // picker's checkmark stay right even after opening an external link.
     const navigate = (href: string) => {
         if (href.startsWith("/")) {
-            router.push(href);
+            // On-site links in navLinks (Resume → /resume) open an overlay,
+            // so no scroll: same fix as CaseStudyCard.tsx. Page links (home,
+            // About) keep the default scroll-to-top.
+            const opensOverlay = navLinks.some((link) => link.href === href);
+            router.push(href, { scroll: !opensOverlay });
         } else if (href.startsWith("mailto:")) {
             window.location.href = href;
         } else {

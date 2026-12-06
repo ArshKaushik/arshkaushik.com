@@ -15,17 +15,21 @@ export default function NavLink({
     href,
     target,
     active,
+    scroll,
     children,
 }: {
     href: string;
     target?: string;
     active?: boolean;
+    // false for links that open an overlay (see Sidebar.tsx).
+    scroll?: boolean;
     children: React.ReactNode;
 }) {
     return (
         <Link
             href={href}
             target={target}
+            scroll={scroll}
             rel={target === "_blank" ? "noopener noreferrer" : undefined}
             aria-current={active ? "page" : undefined}
             className={active ? navLinkActiveClassName : navLinkClassName}
