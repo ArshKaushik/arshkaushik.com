@@ -63,10 +63,10 @@ src/
 │   │                             #   AboutIntro (the About page's heading, paragraphs and signature)
 │   ├── JsonLd.tsx                #   renders a JSON-LD <script>; the only <script> in the codebase
 │   ├── ui/                       #   NavLink, Stat, CaseStudyCard, SurfaceCard (the white dashed box), DisplayHeading (40px serif h1)
-│   ├── case-study/               #   CaseStudyDetail (shared card + point cards), CaseStudyOverlay (Overlay + sand reveal)
+│   ├── case-study/               #   CaseStudyDetail (shared card + point cards), CaseStudyOverlay (Overlay, sand reveal off)
 │   ├── resume/                   #   The résumé sheet, one file per Figma layer: Resume, ResumeHeader, ResumeSection,
 │   │                             #   ResumeExperience, ResumeEducation, ResumeSkills; ResumeOverlay puts it in Overlay
-│   └── effects/particleScroll/   #   Sand reveal on the case-study card: particleScroll.tsx (React wrapper),
+│   └── effects/particleScroll/   #   Sand reveal (on for the résumé, via Overlay's particleReveal): particleScroll.tsx (React wrapper),
 │                                  #   snapshot.ts (card → image via modern-screenshot), engine.ts (WebGL2 sand)
 └── lib/
     ├── content.ts                # Page copy (identity, nav, hero) as data
@@ -106,7 +106,7 @@ CLAUDE.md                         # Instructions for Claude Code in this repo (g
 - **Design tokens** — colours and fonts are defined once in `globals.css` (`@theme`) and referenced everywhere.
 - **Custom dashed hairlines** — the design's exact dash rhythm isn't achievable with `border-dashed`, so it's painted with a small gradient-based utility system. Walkthrough in [`learn/dashed-borders.md`](learn/dashed-borders.md).
 - **Spring hover interactions** — case-study cards and sidebar links animate with a spring easing sampled from Figma. Walkthrough in [`learn/case-study-card-hover.md`](learn/case-study-card-hover.md).
-- **Particle sand reveal** *(experimental)* — the case-study card dissolves into sand below a line near the bottom of the screen and settles back into place as it scrolls up. The card is snapshotted to an image (`modern-screenshot`) and animated with WebGL2, so it doesn't depend on Chrome's experimental HTML-in-Canvas API. It's a decorative layer on top: the real card stays underneath for clicks, text selection and screen readers, and it switches off under reduced motion or without WebGL2.
+- **Particle sand reveal** *(experimental)* — the résumé sheet dissolves into sand below a line near the bottom of the screen and settles back into place as it scrolls up. It's an opt-in `particleReveal` switch on the shared `Overlay`. It started on the case study but was turned off there because it slowed down skimming a long study; the résumé is short enough that it clears after a little scrolling. The card is snapshotted to an image (`modern-screenshot`) and animated with WebGL2, so it doesn't depend on Chrome's experimental HTML-in-Canvas API. It's a decorative layer on top: the real card stays underneath for clicks, text selection and screen readers, and it switches off under reduced motion or without WebGL2.
 - **Theme-aware favicons** — the browser tab icon switches with the OS/browser colour scheme.
 - **Optimized thumbnails** — one WebP export per case study, sized to serve both the home card and the detail hero. Full story, including a Vercel request-quota incident this solved, in [`learn/vercel-isr-quota.md`](learn/vercel-isr-quota.md).
 - **Social-share ready** — Open Graph/Twitter metadata, a designed static share card for the home page, and generated per-study share cards.
@@ -129,9 +129,9 @@ Built and verified as three separate phases against Figma references at each wid
 
 **Live at [arshkaushik.com](https://arshkaushik.com)** — deployed on Vercel (DNS via Cloudflare), fully responsive across all three breakpoint tiers, with Clarity + PostHog analytics running in production.
 
-On `main`: the particle sand reveal, the Selected work / About sidebar switcher, the About page (desktop + mobile) and its machine-readable layer, the redesigned bottom nav pill, and Vercel Speed Insights.
+On `main`: the on-site résumé at `/resume` (desktop + mobile) on a shared `Overlay`, the Selected work / About sidebar switcher, the About page (desktop + mobile) and its machine-readable layer, the redesigned bottom nav pill, and Vercel Speed Insights.
 
-**On `v1.4.1-resumeRoute`:** the on-site résumé at `/resume` (desktop + mobile), replacing the Google Drive PDF link, built on a new shared `Overlay` that the case study now uses too. Also on the branch: `posthog-js` updated to 1.438.13 with the `2026-08-30` defaults, the `pd-portfolio-review` agent skill, and "product designer" role wording in two case studies. Not on `main` or the live site yet.
+**On `v1.5-twitterNavLink`:** a Twitter / X link in the nav (also added to the schema.org `sameAs` profiles), and the sand reveal moved from the case study to the résumé. Not on `main` or the live site yet.
 
 **Testing on a phone:** run `pnpm dev`, put the phone on the same Wi-Fi and open `http://Arsh-Nimbus-3.local:<port>` (the Mac's Bonjour name) or the "Network" IP address `pnpm dev` prints. Both are allowed via `allowedDevOrigins` in `next.config.ts`; without that, pages load but in-app navigation silently does nothing.
 

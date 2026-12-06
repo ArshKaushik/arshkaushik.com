@@ -50,7 +50,8 @@ export default function Overlay({
     // (closing calls router.back()), passed as "/" by the standalone page
     // (closing navigates there directly instead).
     closeHref?: string;
-    // The sand reveal on the card. Only the case study turns it on.
+    // The sand reveal on the card. Off everywhere for now (archived; see
+    // CaseStudyOverlay.tsx); pass it to turn the effect back on.
     particleReveal?: boolean;
     children: React.ReactNode;
 }) {

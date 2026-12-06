@@ -45,6 +45,7 @@ export const education: {
 export const navLinks: { label: string; href: string }[] = [
     { label: "Resume", href: "/resume" },
     { label: "LinkedIn", href: "https://www.linkedin.com/in/arshkaushik21/" },
+    { label: "Twitter / X", href: "https://x.com/ArshKaushik21" },
     { label: "GitHub", href: "https://github.com/ArshKaushik" },
     { label: "Email", href: "mailto:arshkaushik21@gmail.com" },
 ];
