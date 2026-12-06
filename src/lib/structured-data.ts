@@ -58,7 +58,7 @@ const plain = (s: string): string =>
 // Matched by URL HOST, not by label. `navLinks` labels are display copy and free
 // to be reworded; the day "LinkedIn" becomes "LinkedIn Profile", a label match
 // would silently yield an empty sameAs with no error. Hosts don't move.
-const IDENTITY_HOSTS = ["linkedin.com", "github.com"];
+const IDENTITY_HOSTS = ["linkedin.com", "github.com", "x.com"];
 
 const profileUrls = navLinks
     .map((l) => l.href)
