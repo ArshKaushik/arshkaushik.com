@@ -89,7 +89,7 @@ export default function RootLayout({
                 </a>
                 <div className="flex min-h-screen items-start">
                     <Sidebar />
-                    <div className="flex min-w-0 flex-1 items-start snap-gutter-r">
+                    <div className="flex min-w-0 flex-1 items-start">
                         {children}
                     </div>
                 </div>

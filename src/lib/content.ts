@@ -51,7 +51,8 @@ export const navLinks: { label: string; href: string }[] = [
 ];
 
 export const pageNavLinks: { label: string; href: string }[] = [
-    { label: "Selected work", href: "/" },
+    { label: "Index", href: "/" },
+    { label: "Experiments", href: "/experiments" },
     { label: "About", href: "/about" },
 ];
 

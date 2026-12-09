@@ -41,9 +41,10 @@ src/
 │   ├── layout.tsx                #   sidebar shell, fonts, theme favicons, @modal slot, Clarity
 │   ├── page.tsx                  #   home page — re-exports HomeContent
 │   ├── about/page.tsx            #   About page — PageColumn + AboutIntro + Footer, AboutPage JSON-LD
+│   ├── experiments/page.tsx      #   Experiments page — full-width dashed card grid (its own 40px right gutter, not PageColumn)
 │   ├── not-found.tsx             #   branded 404 (dashed surface card, serif "404")
 │   ├── opengraph-image.png       #   the designed og:image for the root URL (static, 1200x630; /about and /resume reuse it)
-│   ├── robots.ts / sitemap.ts    #   crawler rules + sitemap (home, the case studies, /about, /resume)
+│   ├── robots.ts / sitemap.ts    #   crawler rules + sitemap (home, the case studies, /experiments, /about, /resume)
 │   ├── llms.txt/route.ts         #   /llms.txt — a plain-text brief of the site, for AI tools
 │   ├── globals.css               #   Tailwind import, design tokens (@theme), custom utilities
 │   ├── @modal/                   #   parallel-route slot for the case-study and résumé overlays
@@ -56,13 +57,14 @@ src/
 │   └── resume/page.tsx           #   same for /resume: HomeContent behind ResumeOverlay, + metadata
 ├── components/
 │   ├── Clarity.tsx               #   Microsoft Clarity init (mounted once in layout.tsx)
-│   ├── layout/                   #   Sidebar (≥900px column, Selected work / About switcher), BottomNavPill (<900px:
-│   │                             #   identity + current page + native dropdown), PageColumn (the centered 600px column every page sits in),
+│   ├── layout/                   #   Sidebar (≥900px column, Index / Experiments / About switcher), BottomNavPill (<900px:
+│   │                             #   identity + current page + native dropdown), PageColumn (the centered 600px column + its mirrored right gutter),
 │   │                             #   Overlay (the shared modal shell: focus, scroll lock, slide-up, close) + BackNav (its <900px Back pill)
 │   ├── sections/                 #   Hero, CaseStudies, Footer, HomeContent (composes the three, reused by both routes above),
 │   │                             #   AboutIntro (the About page's heading, paragraphs and signature)
 │   ├── JsonLd.tsx                #   renders a JSON-LD <script>; the only <script> in the codebase
 │   ├── ui/                       #   NavLink, Stat, CaseStudyCard, SurfaceCard (the white dashed box), DisplayHeading (40px serif h1)
+│   ├── experiments/              #   ExperimentsGrid (auto-fill grid of ≥380px squares) + ExperimentCard (one dashed card, image or looping video)
 │   ├── case-study/               #   CaseStudyDetail (shared card + point cards), CaseStudyOverlay (Overlay, sand reveal off)
 │   ├── resume/                   #   The résumé sheet, one file per Figma layer: Resume, ResumeHeader, ResumeSection,
 │   │                             #   ResumeExperience, ResumeEducation, ResumeSkills; ResumeOverlay puts it in Overlay
@@ -72,6 +74,7 @@ src/
     ├── content.ts                # Page copy (identity, nav, hero) as data
     ├── about.ts                  # About page copy — heading + paragraphs, verbatim from Figma
     ├── resume.ts                 # Résumé copy — header, roles, education, skills, as typed data
+    ├── experiments.ts            # The Experiments list — one { src, alt, cardColor? } entry per card, edited by hand
     ├── nav.ts                    # currentPageHref() — which page is active, shared by Sidebar + BottomNavPill
     ├── og-fonts.ts               # Build-time Google-Fonts fetch for the per-study og:images (satori cannot read next/font files)
     ├── structured-data.ts        # schema.org JSON-LD (Person / WebSite / CreativeWork), built from the content modules
@@ -82,7 +85,9 @@ learn/                            # Deep-dive docs explaining non-trivial implem
 public/                           # Static assets — all of it referenced; nothing dead is deployed
 ├── thumbnails/<study>.webp       #   Case-study thumbnails, 2208×1184 (home card + detail hero)
 ├── csAssets/<study>/             #   Per-point card illustrations, 1086×900 WebP (Figma PNG export, converted)
+│                                 #   (folders for studies without assets yet hold a .gitkeep)
 │                                 #   (whatIDid-assetN.webp / impact-assetN.webp)
+├── experiments/*.webp            #   Experiments card assets, 996×996 lossless WebP (3× the 332px card slot)
 ├── about/signature.svg           #   The About page's signature (vector, exported from Figma)
 └── icons/expand-up-down-line.svg #   The bottom pill's dropdown icon (exported from Figma)
 next.config.ts                    # PostHog reverse-proxy rewrites (/ingest/* -> PostHog US Cloud); dev-only
@@ -98,8 +103,9 @@ CLAUDE.md                         # Instructions for Claude Code in this repo (g
 ## Notable implementation details
 
 - **Content-driven** — page copy and case studies live in `src/lib/content.ts`, `src/lib/about.ts` and `src/lib/case-studies/` as typed data; components render from it, so adding a case study or link is a data edit, not a layout edit.
-- **About page** — `/about`, reached from the sidebar's Selected work / About switcher (the current page shows as active). It shares its building blocks with the home page (`PageColumn`, `SurfaceCard`, `DisplayHeading`, `Footer`), so the two pages can't drift apart visually. Desktop and mobile layouts both match the Figma design.
+- **About page** — `/about`, reached from the sidebar's Index / Experiments / About switcher (the current page shows as active). It shares its building blocks with the home page (`PageColumn`, `SurfaceCard`, `DisplayHeading`, `Footer`), so the two pages can't drift apart visually. Desktop and mobile layouts both match the Figma design.
 - **Bottom nav pill with a native dropdown** — below 900px the sidebar becomes one pill: your name (links home) plus the current page with an up/down icon. Tapping that opens the OS's own picker (the system menu on iOS) listing every sidebar link. It's a transparent native `<select>` over the designed label, so it's accessible by default; external links open in a new tab, with a same-tab fallback if a pop-up blocker refuses.
+- **Experiments page** — `/experiments`, a grid of square cards (each at least 380px, reflowing to one per row on a phone) built from Figma. The content is a hand-maintained list in `src/lib/experiments.ts`: drop a file into `public/experiments/`, add an `{ src, alt }` line, and optionally a `cardColor` (white by default). Images render as `<img>`, `.mp4`/`.webm` as a muted looping video. Each card draws all four dashed lines, overlapped by 1px with its neighbours, so shared edges never double up and the last card in a row still closes; the dash pattern is anchored to each card's corner so crossings always meet. Assets are lossless WebP, pixel-identical to the PNG exports at about half the size.
 - **URL-addressable case-study modal** — clicking a "Selected work" card opens the study as an overlay with its own shareable URL (`/work/<slug>`), built with Next.js parallel + intercepting routes. Full walkthrough in [`learn/case-study-modal.md`](learn/case-study-modal.md), refresh/back-button behavior in [`learn/case-study-refresh-behavior.md`](learn/case-study-refresh-behavior.md).
 - **On-site résumé** — the nav's Resume link opens the résumé at `/resume` in the same overlay as a case study (one shared `Overlay` component, so both behave identically), instead of a Google Drive PDF. Two designs from one set of components: a stacked, 14px mobile layout below 900px, and the desktop "paper" sheet above it, designed at 724px and displayed at 800px with CSS `zoom` so it matches the case-study card's width while keeping its layout. The copy lives in `src/lib/resume.ts`.
 - **Case-study point cards** — "What I did" and "Impact" points can render as illustrated cards instead of plain text, opt-in per section.
@@ -129,9 +135,9 @@ Built and verified as three separate phases against Figma references at each wid
 
 **Live at [arshkaushik.com](https://arshkaushik.com)** — deployed on Vercel (DNS via Cloudflare), fully responsive across all three breakpoint tiers, with Clarity + PostHog analytics running in production.
 
-On `main`: the on-site résumé at `/resume` (desktop + mobile) on a shared `Overlay`, the Selected work / About sidebar switcher, the About page (desktop + mobile) and its machine-readable layer, the redesigned bottom nav pill, and Vercel Speed Insights.
+On `main`: the on-site résumé at `/resume` (desktop + mobile) on a shared `Overlay`, the sidebar page switcher, the About page (desktop + mobile) and its machine-readable layer, the redesigned bottom nav pill, Vercel Speed Insights, a Twitter / X nav link (also in the schema.org `sameAs` profiles), and the sand reveal on the résumé.
 
-**On `v1.5-twitterNavLink`:** a Twitter / X link in the nav (also added to the schema.org `sameAs` profiles), and the sand reveal moved from the case study to the résumé. Not on `main` or the live site yet.
+**On `v1.6-experimentsRoute`:** the Experiments page (`/experiments`) with its first 12 experiments, the sidebar's first link renamed to "Index", and the centring gutter moved from the root layout into `PageColumn` so a page can opt out of it. Not on `main` or the live site yet.
 
 **Testing on a phone:** run `pnpm dev`, put the phone on the same Wi-Fi and open `http://Arsh-Nimbus-3.local:<port>` (the Mac's Bonjour name) or the "Network" IP address `pnpm dev` prints. Both are allowed via `allowedDevOrigins` in `next.config.ts`; without that, pages load but in-app navigation silently does nothing.
 
