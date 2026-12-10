@@ -1,0 +1,54 @@
+import type { Metadata } from "next";
+import Hero from "./_components/Hero";
+import CardSection from "./_components/CardSection";
+import WhatIdBeDesigning from "./_components/WhatIdBeDesigning";
+import WhyBland from "./_components/WhyBland";
+import Closing from "./_components/Closing";
+import BlandFooter from "./_components/BlandFooter";
+import { hero } from "./_content/hero";
+import { whatIdOwn } from "./_content/what-id-own";
+import { whatIdBeDesigning } from "./_content/what-id-be-designing";
+import { howIdWorkWithYou } from "./_content/how-id-work-with-you";
+import { whatYoureLookingFor } from "./_content/what-youre-looking-for";
+import { bonuses } from "./_content/bonuses";
+import { whyBland } from "./_content/why-bland";
+import { closing, footer } from "./_content/closing";
+
+// /bland: an unlisted pitch page for Bland (Figma frame "bland", 1319:102608).
+// Everything it uses lives in this folder; its visuals live in public/bland/.
+// Folders starting with "_" are private in the App Router, so _components/,
+// _content/ and _lib/ never become URLs of their own.
+//
+// This file is the only place content meets components: it imports each
+// section's data from _content/ and passes it in, so every component just
+// renders what it's given.
+//
+// Unlisted, not secret: nothing on the portfolio links here, it isn't in
+// sitemap.ts or llms.txt, and this noindex keeps it out of search results.
+// robots.txt is left alone on purpose, since a "Disallow: /bland" line there
+// would publish the URL to anyone who reads it. The Sidebar hides itself on
+// this route (see components/layout/Sidebar.tsx).
+//
+// The title and share card still come from the root layout; the page's own
+// come once the page is built.
+export const metadata: Metadata = {
+    robots: { index: false, follow: false },
+};
+
+export default function BlandPage() {
+    return (
+        // Full width, not 600px: card rows need to reach the screen's right
+        // edge. The 600px column is applied inside each section (Column.tsx).
+        <main id="content" className="flex w-full flex-col gap-6 py-10">
+            <Hero hero={hero} />
+            <CardSection section={whatIdOwn} />
+            <WhatIdBeDesigning section={whatIdBeDesigning} />
+            <CardSection section={howIdWorkWithYou} />
+            <CardSection section={whatYoureLookingFor} />
+            <CardSection section={bonuses} />
+            <WhyBland section={whyBland} />
+            <Closing closing={closing} />
+            <BlandFooter footer={footer} />
+        </main>
+    );
+}
