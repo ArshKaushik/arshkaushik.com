@@ -27,10 +27,17 @@ export type CardSectionData = {
     cards: ProofCardData[];
 };
 
+// The big 40px statements (hero and closing): a black lead sentence, then a
+// grey (textSecondaryPage) one in the same paragraph.
+export type Statement = {
+    lead: string;
+    muted: string;
+};
+
 // Section 1.
 export type HeroData = {
     name: string;
-    statement: string;
+    statement: Statement;
     paragraphs: string[];
 };
 
@@ -57,7 +64,7 @@ export type WhyBlandData = {
 
 // Section 8.
 export type ClosingData = {
-    statement: string;
+    statement: Statement;
     followUp: string;
 };
 

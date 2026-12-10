@@ -1,11 +1,35 @@
 import type { CardSectionData } from "./types";
 
-// Section 4 (Figma "how-id-work-with-you"). Visuals live in
-// public/bland/how-id-work-with-you/. Title and subtitle are verbatim from
-// Figma; cards come in phase 2.
+// Section 4 (Figma "how-id-work-with-you"). Visuals go in
+// public/bland/how-id-work-with-you/. Copy verbatim from Figma.
 
 export const howIdWorkWithYou: CardSectionData = {
     title: "How I’d work with you",
     subtitle: "Your way of working feels familiar.",
-    cards: [],
+    cards: [
+        {
+            title: "Shipping fast",
+            description:
+                "Been adapted to a continuous PR workflow through spec-driven development at Precisely, while experimenting the same when building my own portfolio.",
+            jd: "Opening a PR in the morning and merging it that afternoon is completely normal,\nand it's one of the better things about working here.",
+        },
+        {
+            title: "Changing priorities",
+            description:
+                "Having started my design journey at startups and design agencies, I'm accustomed to shifting priorities without losing sight of delivery timelines or design quality.",
+            jd: "Priorities move around. You might start the week on one surface and spend Wednesday somewhere else, and you'll usually have three or more things going at once.",
+        },
+        {
+            title: "Working with AI",
+            description:
+                "This has become my everyday workflow. I often work across multiple projects simultaneously, running parallel Claude Code sessions to keep things moving.",
+            jd: "That pace depends on AI tools. Running several Claude sessions at once to keep your PRs moving is an ordinary day around here, and we expect you to keep pushing on how you work.",
+        },
+        {
+            title: "Working together",
+            description:
+                "At Precisely, my responsibilities extended beyond my own product, collaborating with the design system team and other product teams. Below is a glimpse of that.",
+            jd: "The bar is high and we're not shy about it. We want the design held to the same standard as the model: good enough that other people in voice AI look at what we ship and copy it.",
+        },
+    ],
 };

@@ -1,14 +1,30 @@
+import { navLinks } from "@/lib/content";
 import type { ClosingData, FooterData } from "./types";
 
-// Sections 8 and 9 (the two Figma "footer" frames): the closing statement and
-// follow-up line, then the footer links and credit line. Filled in phase 2.
+// Sections 8 and 9 (the two Figma "footer" frames). Copy verbatim from Figma.
 
 export const closing: ClosingData = {
-    statement: "",
-    followUp: "",
+    statement: {
+        lead: "That brings us to the end of your job description.",
+        muted: "And hopefully, the beginning of another conversation.",
+    },
+    followUp: "I'd love to pick up where we left off in 2024.",
 };
 
+// LinkedIn and Email reuse the portfolio's own URLs (lib/content.ts) so they
+// can't drift apart; this file only reads from there, nothing points back.
+const portfolioHref = (label: string) =>
+    navLinks.find((link) => link.label === label)?.href ?? "/";
+
 export const footer: FooterData = {
-    links: [],
-    credit: "",
+    links: [
+        { label: "Portfolio", href: "/" },
+        { label: "Resume", href: "/resume" },
+        // Not in the Figma frame: added after Resume to match the portfolio's
+        // sidebar.
+        { label: "Twitter / X", href: portfolioHref("Twitter / X") },
+        { label: "LinkedIn", href: portfolioHref("LinkedIn") },
+        { label: "Email", href: portfolioHref("Email") },
+    ],
+    credit: "Designed & developed on 9th Dec 2026 in NYC.",
 };

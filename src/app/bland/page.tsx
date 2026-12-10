@@ -39,7 +39,16 @@ export default function BlandPage() {
     return (
         // Full width, not 600px: card rows need to reach the screen's right
         // edge. The 600px column is applied inside each section (Column.tsx).
-        <main id="content" className="flex w-full flex-col gap-6 py-10">
+        // 40px on top and 24px between sections, as Figma's "main" frame;
+        // the footer brings its own 40px at the bottom.
+        // leading-[1.25] replaces the site-wide 1.5. It's what Figma's "Auto"
+        // line height works out to for Geist here (32px text → 40px tall,
+        // 24 → 30, 16 → 20); the browser's own "normal" is a little taller.
+        // Text with a fixed line height in Figma sets its own.
+        <main
+            id="content"
+            className="flex w-full min-w-0 flex-col gap-6 pt-10 leading-[1.25]"
+        >
             <Hero hero={hero} />
             <CardSection section={whatIdOwn} />
             <WhatIdBeDesigning section={whatIdBeDesigning} />
