@@ -1,5 +1,5 @@
 import type { CardSectionData } from "./types";
-import { imageSet } from "../_lib/media";
+import { imageSequence, imageSet } from "../_lib/media";
 
 // Section 2 (Figma "what-id-own"). Visuals go in public/bland/what-id-own/,
 // one file per size in 1x/, 2x/ and 3x/ (see imageSet in _lib/media.ts).
@@ -28,6 +28,7 @@ export const whatIdOwn: CardSectionData = {
             title: "Visual direction",
             description:
                 "Explored and iterated on visual directions to elevate the craft of existing products, paying close attention to the finer details that shape the overall experience.",
+            visual: imageSequence("what-id-own", "visual-direction", "visual-direction", 11, ""),
             jd: "Establishing the product’s visual direction and evolving\nit as the product surfaces expand.",
         },
         {
