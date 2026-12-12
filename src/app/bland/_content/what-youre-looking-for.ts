@@ -41,12 +41,14 @@ export const whatYoureLookingFor: CardSectionData = {
             title: "4+ years shipping web products",
             description:
                 "I've been designing web products since 2021, spanning consumer and complex enterprise experiences, with some mobile design along the way.",
+            visual: imageSet("what-youre-looking-for", "years-shipping-web-products", ""),
             jd: "including time as the designer at an early-stage B2B SaaS company. You've worked on hard surfaces: data-heavy dashboards, workflow tools, anything where the user configures behavior instead of filling in fields.",
         },
         {
             title: "Curiosity about the product itself",
             description:
                 "I love working with engineers to understand how systems behave beneath the interface, helping me design experiences that not only feel good but actually work.",
+            visual: imageSet("what-youre-looking-for", "curiosity-about-the-product-itself", ""),
             jd: "You ask engineers how things work, you want to know how the agents behave a level below the screens, and you go get that context rather than waiting for it in a ticket. We’re a lean team and each of us needs to know the product well enough to prioritize which features get built or not.",
         },
         {
