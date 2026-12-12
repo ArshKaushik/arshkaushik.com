@@ -1,4 +1,5 @@
 import type { CardSectionData } from "./types";
+import { imageSet } from "../_lib/media";
 
 // Section 6, "A few bonuses, too". Its Figma layer is named
 // "what-you-looking-for", so this file and its asset folder
@@ -24,6 +25,7 @@ export const bonuses: CardSectionData = {
             title: "Frontend code",
             description:
                 "Building on my CS background, I'm diving deeper into Next.js, TypeScript and motion libraries, using my portfolio as a playground to bring my visual ideas to life.",
+            visual: imageSet("bonuses", "frontend-code", ""),
             jd: "Ability to write coherent FE code",
         },
     ],

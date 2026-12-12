@@ -1,4 +1,5 @@
 import type { CardSectionData } from "./types";
+import { imageSet } from "../_lib/media";
 
 // Section 5, "I know what you're looking for". Its Figma layer is also named
 // "how-id-work-with-you" (a duplicate), so this file and its asset folder
@@ -19,12 +20,14 @@ export const whatYoureLookingFor: CardSectionData = {
             title: "A design system that made it into production",
             description:
                 "At Precisely, we took our design system beyond Figma and into code, making it accessible to AI agents, accelerating our design-to-development workflow by 30%.",
+            visual: imageSet("what-youre-looking-for", "design-system-made-into-production", ""),
             jd: "A clean Figma library matters less to us than how it was\nadopted and used in a product.",
         },
         {
             title: "Real depth in interaction design",
             description:
                 "While interaction craft wasn't always a priority in enterprise projects, it's something I've genuinely enjoyed exploring, particularly during my time at startups.",
+            visual: imageSet("what-youre-looking-for", "real-depth-in-interaction-design", ""),
             jd: "Snappy hover state animations, what happens in the gap between a click and a\nresult, how a dense table behaves while it's loading or empty or wrong.",
         },
         {
