@@ -16,7 +16,13 @@ import JdQuote from "./JdQuote";
 export const cardWidth = "min(800px, calc(100vw - 48px))";
 
 export default function ProofCard({ card }: { card: ProofCardData }) {
-    const { visual } = card;
+    // Always a list: one entry for a still image or video, several for a
+    // frame-by-frame loop.
+    const frames = card.visual
+        ? Array.isArray(card.visual)
+            ? card.visual
+            : [card.visual]
+        : [];
     return (
         // The #eee border is an inset ring, not a CSS border: Figma draws it
         // inside the card without taking space, so the visual stays 752px
@@ -37,12 +43,12 @@ export default function ProofCard({ card }: { card: ProofCardData }) {
 
             {/* Empty #fafafa slot until the card gets a visual. */}
             <div className="relative aspect-[752/432] w-full overflow-hidden rounded-[8px] bg-[#fafafa] min-[640px]:aspect-auto min-[640px]:min-h-px min-[640px]:flex-1">
-                {visual &&
-                    (mediaKind(visual.src) === "video" ? (
+                {frames.length > 0 &&
+                    (mediaKind(frames[0].src) === "video" ? (
                         // muted + playsInline: required for autoplay on iOS.
                         <video
-                            src={visual.src}
-                            aria-label={visual.alt}
+                            src={frames[0].src}
+                            aria-label={frames[0].alt}
                             autoPlay
                             muted
                             loop
@@ -51,8 +57,9 @@ export default function ProofCard({ card }: { card: ProofCardData }) {
                             className="absolute inset-0 size-full object-cover"
                         />
                     ) : (
-                        // 1x/2x picked by screen, click to enlarge (3x).
-                        <CardImage visual={visual} label={card.title} />
+                        // 1x/2x picked by screen, click to enlarge (3x);
+                        // several frames play as a loop.
+                        <CardImage frames={frames} label={card.title} />
                     ))}
             </div>
 

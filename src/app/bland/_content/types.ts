@@ -22,7 +22,9 @@ export type ProofCardData = {
     title: string;
     description: string;
     // Optional until the asset exists; the card then shows its empty visual slot.
-    visual?: Visual;
+    // A list of images plays them in order like a GIF (see CardImage.tsx);
+    // imageSequence() in _lib/media.ts builds one.
+    visual?: Visual | Visual[];
     // The job-description line this card quotes, shown after "JD:".
     jd: string;
 };

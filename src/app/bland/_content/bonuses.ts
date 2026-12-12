@@ -1,5 +1,5 @@
 import type { CardSectionData } from "./types";
-import { imageSet } from "../_lib/media";
+import { imageSequence, imageSet } from "../_lib/media";
 
 // Section 6, "A few bonuses, too". Its Figma layer is named
 // "what-you-looking-for", so this file and its asset folder
@@ -13,6 +13,8 @@ export const bonuses: CardSectionData = {
             title: "Brand-level thinking",
             description:
                 "At an edtech startup, I explored visual directions beyond the product itself, experimenting with brand expression, and art direction for a bootcamp launch.",
+            // Plays brand-level-thinking-1 … -7 in a loop (public/bland/bonuses/*/blt/).
+            visual: imageSequence("bonuses", "blt", "brand-level-thinking", 7, ""),
             jd: "Product has the opportunity to both work with and make changes to our brand.",
         },
         {
