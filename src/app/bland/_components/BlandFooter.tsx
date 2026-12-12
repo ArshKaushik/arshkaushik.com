@@ -7,10 +7,11 @@ import Column from "./Column";
 // Named BlandFooter so it isn't mixed up with the portfolio's
 // components/sections/Footer.tsx.
 //
-// On-site links (Portfolio, Resume) are next/link. Resume opens the résumé
-// overlay over this page, with scroll={false} for the same reason as the
-// Sidebar's (Next would otherwise scroll the page behind the overlay).
-// LinkedIn opens in a new tab; Email is a mailto link.
+// The on-site link (Resume) is next/link: it opens the résumé overlay over
+// this page, with scroll={false} for the same reason as the Sidebar's (Next
+// would otherwise scroll the page behind the overlay). Full https:// links
+// (Portfolio, Twitter / X, LinkedIn) open in a new tab; Email is a mailto
+// link.
 export default function BlandFooter({ footer }: { footer: FooterData }) {
     const linkClass = "transition-colors hover:text-textPrimary";
     return (

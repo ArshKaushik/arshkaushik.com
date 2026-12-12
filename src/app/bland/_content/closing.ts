@@ -18,7 +18,14 @@ const portfolioHref = (label: string) =>
 
 export const footer: FooterData = {
     links: [
-        { label: "Portfolio", href: "/" },
+        // The full live URL, not "/": it opens in a new tab (see
+        // BlandFooter), so this pitch stays open beside the portfolio, which
+        // has no link back here on purpose. The UTM tags mark these visits
+        // as coming from this page in analytics.
+        {
+            label: "Portfolio",
+            href: "https://arshkaushik.com/?utm_source=blandPitch&utm_medium=browser",
+        },
         { label: "Resume", href: "/resume" },
         // Not in the Figma frame: added after Resume to match the portfolio's
         // sidebar.
