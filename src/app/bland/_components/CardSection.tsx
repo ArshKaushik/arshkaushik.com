@@ -21,10 +21,14 @@ import ProofCard, { cardWidth } from "./ProofCard";
 // named after the section for screen readers. The scrollbar is hidden to
 // match Figma; trackpads, touch, shift + wheel and the keyboard still scroll.
 //
+// Cards stretch to the tallest one in the row (items-stretch), so a row
+// reads as one even line on a phone, where card height follows the text.
+//
 // The right-edge fade (Figma "rightEdgeFade") is a CSS gradient from
 // see-through to the page colour, laid over the row's right edge. It's 152px
-// at 1440 and scales with the screen below that (10.56vw = 152 / 1440) so it
-// doesn't swallow cards on a phone.
+// at 1440 and scales with the screen below that (10.56vw = 152 / 1440).
+// Below 640px it's hidden: there the next card peeks in from the right, and
+// the fade would hide the peek that shows the row scrolls.
 //
 // The opacity eases in and out (smoothstep: 0, 3, 10, 22, 35, 50, 65, 78,
 // 90, 97, 100%) instead of rising in a straight line. A straight ramp reads
@@ -52,7 +56,7 @@ export default function CardSection({ section }: { section: CardSectionData }) {
                     tabIndex={0}
                     role="region"
                     aria-label={section.title}
-                    className="flex w-full snap-x snap-mandatory items-start gap-4 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                    className="flex w-full snap-x snap-mandatory items-stretch gap-4 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                     // Inline styles, not Tailwind classes: the values are
                     // built from variables, which Tailwind can't see.
                     style={{
@@ -67,7 +71,7 @@ export default function CardSection({ section }: { section: CardSectionData }) {
                 </div>
                 <div
                     aria-hidden
-                    className="pointer-events-none absolute inset-y-0 right-0 w-[min(152px,10.56vw)]"
+                    className="pointer-events-none absolute inset-y-0 right-0 hidden w-[min(152px,10.56vw)] min-[640px]:block"
                     style={{ backgroundImage: fade }}
                 />
             </div>

@@ -11,10 +11,12 @@ import JdQuote from "./JdQuote";
 //
 // Below 640px the card narrows to the screen (minus room to peek at the next
 // one) and drops the fixed height; the visual then keeps Figma's 752×432
-// proportion instead of filling the leftover space.
+// proportion instead of filling the leftover space. Cards in a row share the
+// tallest one's height (see CardSection); mt-auto on the JD line keeps it at
+// the bottom, so the extra space sits above it.
 // The card's width, exported because CardSection needs it to work out how far
 // a row may scroll (see there).
-export const cardWidth = "min(800px, calc(100vw - 48px))";
+export const cardWidth = "min(800px, calc(100vw - 80px))";
 
 export default function ProofCard({ card }: { card: ProofCardData }) {
     const { visual } = card;
@@ -69,7 +71,7 @@ export default function ProofCard({ card }: { card: ProofCardData }) {
                     ))}
             </div>
 
-            <JdQuote text={card.jd} className="w-full max-w-[552px]" />
+            <JdQuote text={card.jd} className="mt-auto w-full max-w-[552px]" />
         </article>
     );
 }

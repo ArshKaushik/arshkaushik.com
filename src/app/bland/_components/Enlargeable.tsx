@@ -255,7 +255,9 @@ function Enlarged({
             }`}
         >
             <div
-                className={`my-auto flex flex-col items-center gap-4 py-4 transition-transform duration-[520ms] ease-spring-gentle motion-reduce:transition-none min-[900px]:py-10 ${
+                // pb-20 below 900px: room under the last item so the close
+                // button (20px from the bottom, 44px tall) never covers it.
+                className={`my-auto flex flex-col items-center gap-4 pt-4 pb-20 transition-transform duration-[520ms] ease-spring-gentle motion-reduce:transition-none min-[900px]:py-10 ${
                     open ? "scale-100" : "scale-95"
                 }`}
             >
@@ -309,6 +311,33 @@ function Enlarged({
                     </div>
                 ))}
             </div>
+            {/* Close button, below 900px only: there the view fills the
+                screen, so there's no backdrop to click and usually no Esc
+                key. Fixed at the bottom centre so it stays put while the
+                list scrolls. A 44px circle (a comfortable tap target) with
+                the cards' fill and #eee border (inset ring, as on ProofCard)
+                and a soft shadow. The 24px cross is two 2px strokes with
+                round ends, matching the site's rounded corners, in the grey
+                of the portfolio's other icon. It slides up with the view,
+                like the portfolio's Back pill (BackNav.tsx). A tap anywhere
+                still closes too; this just makes the way out visible. */}
+            <button
+                type="button"
+                aria-label="Close"
+                onClick={close}
+                className={`fixed bottom-5 left-1/2 flex size-11 -translate-x-1/2 cursor-pointer items-center justify-center rounded-full bg-surface shadow-[0px_2px_8px_0px_rgba(17,17,17,0.12)] ring-1 ring-[#eee] ring-inset transition-transform duration-[520ms] ease-spring-gentle motion-reduce:transition-none min-[900px]:hidden ${
+                    open ? "translate-y-0" : "translate-y-[100vh]"
+                }`}
+            >
+                {/* eslint-disable-next-line @next/next/no-img-element -- plain <img> like every other image on the site */}
+                <img
+                    src="/icons/close-line.svg"
+                    alt=""
+                    width={24}
+                    height={24}
+                    className="block"
+                />
+            </button>
         </div>
     );
 }
