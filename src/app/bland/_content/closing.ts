@@ -33,5 +33,5 @@ export const footer: FooterData = {
         { label: "LinkedIn", href: portfolioHref("LinkedIn") },
         { label: "Email", href: portfolioHref("Email") },
     ],
-    credit: "Designed & developed on 9th Dec 2026 in NYC.",
+    credit: "Designed & developed on 11th Dec 2026 in NYC.",
 };
