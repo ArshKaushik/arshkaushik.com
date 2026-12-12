@@ -1,6 +1,7 @@
-import type { ProofCardData } from "../_content/types";
+import type { Collage, ProofCardData, Visual } from "../_content/types";
 import { mediaKind } from "../_lib/media";
 import CardImage from "./CardImage";
+import GenerativeCollage from "./GenerativeCollage";
 import JdQuote from "./JdQuote";
 
 // One card in a card section (Figma "card"): 800×640, white, #eee border,
@@ -16,13 +17,15 @@ import JdQuote from "./JdQuote";
 export const cardWidth = "min(800px, calc(100vw - 48px))";
 
 export default function ProofCard({ card }: { card: ProofCardData }) {
-    // Always a list: one entry for a still image or video, several for a
-    // frame-by-frame loop.
-    const frames = card.visual
-        ? Array.isArray(card.visual)
-            ? card.visual
-            : [card.visual]
-        : [];
+    const { visual } = card;
+    // The Generative work card's own layout, if this is it.
+    let collage: Collage | null = null;
+    // Otherwise always a list: one entry for a still image or video, several
+    // for a frame-by-frame loop.
+    let frames: Visual[] = [];
+    if (Array.isArray(visual)) frames = visual;
+    else if (visual && "kind" in visual) collage = visual;
+    else if (visual) frames = [visual];
     return (
         // The #eee border is an inset ring, not a CSS border: Figma draws it
         // inside the card without taking space, so the visual stays 752px
@@ -43,6 +46,9 @@ export default function ProofCard({ card }: { card: ProofCardData }) {
 
             {/* Empty #fafafa slot until the card gets a visual. */}
             <div className="relative aspect-[752/432] w-full overflow-hidden rounded-[8px] bg-[#fafafa] min-[640px]:aspect-auto min-[640px]:min-h-px min-[640px]:flex-1">
+                {collage && (
+                    <GenerativeCollage collage={collage} label={card.title} />
+                )}
                 {frames.length > 0 &&
                     (mediaKind(frames[0].src) === "video" ? (
                         // muted + playsInline: required for autoplay on iOS.

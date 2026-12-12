@@ -17,6 +17,24 @@ export type Visual = {
     alt: string;
 };
 
+// The Generative work card's visual (Figma "generative-work-1"): a video
+// across the top with three generated images pinned at its bottom-right
+// corner like photos. The layout lives in GenerativeCollage.tsx; this holds
+// the files. Enlarged, it lists the video, then every image in `gallery`.
+export type Collage = {
+    kind: "collage";
+    video: {
+        src: string;
+        // The video's pixel size, so the enlarged view can reserve its shape.
+        width: number;
+        height: number;
+    };
+    // The three pinned photos, in Figma's stacking order (back to front).
+    pins: [string, string, string];
+    // Full-size images listed after the video when enlarged.
+    gallery: Visual[];
+};
+
 // One card in a card section: what I did, the proof, and the JD line it answers.
 export type ProofCardData = {
     title: string;
@@ -24,7 +42,8 @@ export type ProofCardData = {
     // Optional until the asset exists; the card then shows its empty visual slot.
     // A list of images plays them in order like a GIF (see CardImage.tsx);
     // imageSequence() in _lib/media.ts builds one.
-    visual?: Visual | Visual[];
+    // A Collage is the Generative work card's own layout.
+    visual?: Visual | Visual[] | Collage;
     // The job-description line this card quotes, shown after "JD:".
     jd: string;
 };

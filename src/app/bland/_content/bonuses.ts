@@ -21,6 +21,26 @@ export const bonuses: CardSectionData = {
             title: "Generative work",
             description:
                 "Recently, I've been experimenting with scroll-driven interactions on my portfolio and using ChatGPT to generate imagery with a distinct, consistent visual language.",
+            // Files in public/bland/bonuses/generative-work/. The pins are
+            // 366px-wide copies of gw-04, gw-01 and gw-07 (images/thumbs/),
+            // sharp at 3x on the ~122px tilted photos.
+            visual: {
+                kind: "collage",
+                video: {
+                    src: "/bland/bonuses/generative-work/terminal-motion.webm",
+                    width: 2400,
+                    height: 1116,
+                },
+                pins: [
+                    "/bland/bonuses/generative-work/images/thumbs/gw-04.webp",
+                    "/bland/bonuses/generative-work/images/thumbs/gw-01.webp",
+                    "/bland/bonuses/generative-work/images/thumbs/gw-07.webp",
+                ],
+                gallery: Array.from({ length: 9 }, (_, i) => ({
+                    src: `/bland/bonuses/generative-work/images/gw-0${i + 1}.webp`,
+                    alt: "",
+                })),
+            },
             jd: "Motion or generative visual work",
         },
         {
