@@ -195,6 +195,10 @@ function Enlarged({
         // The backdrop matches the portfolio's overlay: #111 at 12% from
         // 900px up, the opaque page colour below it. A click anywhere,
         // the image included, closes it.
+        // Plus a 4px blur of the page behind, from 900px up only (below that
+        // the backdrop is opaque, so there's nothing to see through). This
+        // is /bland's own: the portfolio's Overlay has no blur. The blur
+        // fades in and out with the backdrop, since it rides on its opacity.
         <div
             ref={dialogRef}
             role="dialog"
@@ -202,7 +206,7 @@ function Enlarged({
             aria-label={label}
             tabIndex={-1}
             onClick={close}
-            className={`fixed inset-0 z-50 flex cursor-zoom-out items-center justify-center bg-page outline-none transition-opacity duration-[520ms] ease-spring-gentle motion-reduce:transition-none min-[900px]:bg-overlay/12 ${
+            className={`fixed inset-0 z-50 flex cursor-zoom-out items-center justify-center bg-page outline-none transition-opacity duration-[520ms] ease-spring-gentle motion-reduce:transition-none min-[900px]:bg-overlay/12 min-[900px]:backdrop-blur-[4px] ${
                 open ? "opacity-100" : "opacity-0"
             }`}
         >
