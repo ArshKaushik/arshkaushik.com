@@ -31,6 +31,19 @@ export default function Sidebar() {
     }
     const current = isResumeRoute ? lastPage : currentPageHref(pathname);
 
+    // /bland is an unlisted page with its own design and no sidebar or bottom
+    // pill. Its Resume link opens the résumé overlay over it, and the path is
+    // then /resume, so remember whether the last page was /bland (same
+    // set-state-during-render pattern as lastPage) to stay hidden there too.
+    // Exactly /bland (or a page under it), not any path that merely starts
+    // with those letters, e.g. a mistyped /blandai 404 keeps the sidebar.
+    const isBlandRoute = pathname === "/bland" || pathname.startsWith("/bland/");
+    const [cameFromBland, setCameFromBland] = useState(isBlandRoute);
+    if (!isResumeRoute && isBlandRoute !== cameFromBland) {
+        setCameFromBland(isBlandRoute);
+    }
+    if (isBlandRoute || (isResumeRoute && cameFromBland)) return null;
+
     return (
         <>
             {/* Below 900px: identity + current page + native dropdown. */}
