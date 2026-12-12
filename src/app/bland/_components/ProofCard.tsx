@@ -1,5 +1,6 @@
 import type { ProofCardData } from "../_content/types";
 import { mediaKind } from "../_lib/media";
+import CardImage from "./CardImage";
 import JdQuote from "./JdQuote";
 
 // One card in a card section (Figma "card"): 800×640, white, #eee border,
@@ -50,14 +51,8 @@ export default function ProofCard({ card }: { card: ProofCardData }) {
                             className="absolute inset-0 size-full object-cover"
                         />
                     ) : (
-                        // eslint-disable-next-line @next/next/no-img-element -- plain <img> like every other image on the site
-                        <img
-                            src={visual.src}
-                            alt={visual.alt}
-                            loading="lazy"
-                            decoding="async"
-                            className="absolute inset-0 size-full object-cover"
-                        />
+                        // 1x/2x picked by screen, click to enlarge (3x).
+                        <CardImage visual={visual} label={card.title} />
                     ))}
             </div>
 

@@ -2,11 +2,18 @@
 // these, so a missing field is a type error instead of a blank spot on the page.
 
 // A card's visual: an image or a video, chosen by file extension (see
-// _lib/media.ts). `src` is the path from public/, e.g.
-// "/bland/what-id-own/design-system-ownership.webp". `alt` is required
-// whenever there's a visual, so it can't be forgotten.
+// _lib/media.ts). Paths are from public/. `alt` is required whenever there's
+// a visual, so it can't be forgotten.
+//   • src: the 1x file (752×432, the slot's size), or the video.
+//   • src2x: the 2x file. With it, the card lets the browser pick: 1x screens
+//     load src, retina screens load src2x.
+//   • src3x: the 3x file, loaded only when someone clicks to enlarge. Without
+//     it the visual isn't clickable.
+// imageSet() in _lib/media.ts fills all three from the 1x/2x/3x folders.
 export type Visual = {
     src: string;
+    src2x?: string;
+    src3x?: string;
     alt: string;
 };
 
