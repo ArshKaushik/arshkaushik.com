@@ -35,7 +35,9 @@ export default function Sidebar() {
     // pill. Its Resume link opens the résumé overlay over it, and the path is
     // then /resume, so remember whether the last page was /bland (same
     // set-state-during-render pattern as lastPage) to stay hidden there too.
-    const isBlandRoute = pathname.startsWith("/bland");
+    // Exactly /bland (or a page under it), not any path that merely starts
+    // with those letters, e.g. a mistyped /blandai 404 keeps the sidebar.
+    const isBlandRoute = pathname === "/bland" || pathname.startsWith("/bland/");
     const [cameFromBland, setCameFromBland] = useState(isBlandRoute);
     if (!isResumeRoute && isBlandRoute !== cameFromBland) {
         setCameFromBland(isBlandRoute);

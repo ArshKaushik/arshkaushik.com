@@ -54,7 +54,9 @@ src/
 │   ├── work/[slug]/              #   direct load / refresh / shared link — renders HomeContent
 │   │                             #   dimmed behind CaseStudyOverlay, same look as the soft-nav case;
 │   │                             #   + per-study opengraph-image.tsx (generated og:images ×3)
-│   └── resume/page.tsx           #   same for /resume: HomeContent behind ResumeOverlay, + metadata
+│   ├── resume/page.tsx           #   same for /resume: HomeContent behind ResumeOverlay, + metadata
+│   └── bland/                    #   an unlisted page (noindex, not linked from the site, no sidebar); self-contained:
+│                                 #   _components/, _content/ (copy as typed data), _lib/, its own share card
 ├── components/
 │   ├── Clarity.tsx               #   Microsoft Clarity init (mounted once in layout.tsx)
 │   ├── layout/                   #   Sidebar (≥900px column, Index / Experiments / About switcher), BottomNavPill (<900px:
@@ -89,7 +91,9 @@ public/                           # Static assets — all of it referenced; noth
 │                                 #   (whatIDid-assetN.webp / impact-assetN.webp)
 ├── experiments/*.webp            #   Experiments card assets, 996×996 lossless WebP (3× the 332px card slot)
 ├── about/signature.svg           #   The About page's signature (vector, exported from Figma)
-└── icons/expand-up-down-line.svg #   The bottom pill's dropdown icon (exported from Figma)
+├── bland/                        #   Assets for app/bland/: lossless WebP at 1x/2x/3x per section, a video, the share cover
+└── icons/                        #   expand-up-down-line.svg (the bottom pill's dropdown icon, from Figma),
+                                  #   close-line.svg (the enlarged-view close button on app/bland/)
 next.config.ts                    # PostHog reverse-proxy rewrites (/ingest/* -> PostHog US Cloud); dev-only
                                   #   allowedDevOrigins so a phone can load the dev server (see below)
 .agents/skills/                   # Project-level AI agent skills (animation/motion, UI guidance, portfolio review);
@@ -138,6 +142,8 @@ Built and verified as three separate phases against Figma references at each wid
 On `main`: the on-site résumé at `/resume` (desktop + mobile) on a shared `Overlay`, the sidebar page switcher, the About page (desktop + mobile) and its machine-readable layer, the redesigned bottom nav pill, Vercel Speed Insights, a Twitter / X nav link (also in the schema.org `sameAs` profiles), and the sand reveal on the résumé.
 
 **On `v1.6-experimentsRoute`:** the Experiments page (`/experiments`) with its first 12 experiments, the sidebar's first link renamed to "Index", and the centring gutter moved from the root layout into `PageColumn` so a page can opt out of it. Not on `main` or the live site yet.
+
+**On `v1.6.1-blandAI`:** an unlisted page at `app/bland/` (kept out of the sitemap, `llms.txt` and search results; the Sidebar hides itself there). Card visuals load 1x/2x by screen density and open a sharper 3x view on click; the Generative work video ships as MP4 with a WebM fallback and recovers if a phone refuses to replay it. Not on `main` or the live site yet.
 
 **Testing on a phone:** run `pnpm dev`, put the phone on the same Wi-Fi and open `http://Arsh-Nimbus-3.local:<port>` (the Mac's Bonjour name) or the "Network" IP address `pnpm dev` prints. Both are allowed via `allowedDevOrigins` in `next.config.ts`; without that, pages load but in-app navigation silently does nothing.
 

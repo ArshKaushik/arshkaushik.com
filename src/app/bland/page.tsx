@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { identity, heroTagline } from "@/lib/content";
 import Hero from "./_components/Hero";
 import CardSection from "./_components/CardSection";
 import WhatIdBeDesigning from "./_components/WhatIdBeDesigning";
@@ -29,10 +30,36 @@ import { closing, footer } from "./_content/closing";
 // would publish the URL to anyone who reads it. The Sidebar hides itself on
 // this route (see components/layout/Sidebar.tsx).
 //
-// The title and share card still come from the root layout; the page's own
-// come once the page is built.
+// Share card: its own image (public/bland/share-cover.png, 1200×630) and
+// og:url, so a pasted /bland link previews and opens the pitch rather than
+// the homepage. The title and description stay the portfolio's (same values
+// as the root layout). openGraph and twitter are spelled out in full because
+// a page's openGraph / twitter replace the layout's whole objects rather
+// than merging into them. The alt text is the image's own words.
+const title = `${identity.name} | ${identity.role}`;
+const shareImage = {
+    url: "/bland/share-cover.png",
+    width: 1200,
+    height: 630,
+    alt: "Arsh Kaushik | Product Designer. I see Bland is hiring a Product Designer. Let me make your hiring decision a little easier.",
+};
+
 export const metadata: Metadata = {
     robots: { index: false, follow: false },
+    openGraph: {
+        type: "website",
+        siteName: identity.name,
+        url: "/bland",
+        title,
+        description: heroTagline,
+        images: [shareImage],
+    },
+    twitter: {
+        card: "summary_large_image",
+        title,
+        description: heroTagline,
+        images: [shareImage],
+    },
 };
 
 export default function BlandPage() {

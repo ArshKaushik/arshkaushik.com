@@ -9,13 +9,16 @@ import { useCallback, useEffect, useRef } from "react";
 //
 // Muted + playsInline: required for autoplay on iOS.
 //
-// Browsers don't always let a video start again: phones can refuse play()
+// It starts itself (play() once it's on screen) rather than with the
+// autoPlay attribute, so the first play gets the same safety net as every
+// replay. Browsers don't always let a video play: phones can refuse play()
 // (Low Power Mode) or stall after the jump back to the start. Left alone,
 // the video would then sit on its first frame, which for the terminal clip
 // is blank. So:
-// - a restart that's refused, or hasn't moved after STALL_MS, shows the
-//   last frame instead (the finished clip, never a blank), and is retried
-//   the next time the video comes back into view or the tab is reopened;
+// - a play that's refused, or has data but hasn't moved after STALL_MS,
+//   shows the last frame instead (the finished clip, never a blank), and is
+//   retried the next time the video comes back into view or the tab is
+//   reopened;
 // - off screen or in a background tab it pauses (no decoding nobody sees,
 //   which saves battery) and restarts from the beginning on its return.
 
@@ -45,11 +48,14 @@ export default function PausedLoopVideo({
     // Checks that a restart actually got going.
     const stallTimerRef = useRef<number | undefined>(undefined);
     // Whether the video is on screen (at least partly) in a visible tab.
-    const visibleRef = useRef(true);
-    // A restart is owed: it was skipped (off screen) or it failed.
-    const pendingRef = useRef(false);
+    // False until the first visibility check says otherwise.
+    const visibleRef = useRef(false);
+    // A play is owed: the first one, or one that was skipped (off screen) or
+    // failed. While it's owed, the video is stopped (holding a frame).
+    const pendingRef = useRef(true);
 
-    // Show the clip's last frame and owe a restart for later.
+    // Show the clip's last frame and owe a restart for later. Without a
+    // known length yet (no metadata), the jump happens in onLoadedMetadata.
     const holdLastFrame = useCallback(() => {
         const video = ref.current;
         pendingRef.current = true;
@@ -72,17 +78,25 @@ export default function PausedLoopVideo({
         video.currentTime = 0;
         video.play().catch(holdLastFrame);
         // play() can also "succeed" and then never move. If the clip is
-        // still at the start after STALL_MS, treat it as failed.
-        stallTimerRef.current = window.setTimeout(() => {
-            if (video.currentTime < 0.1) holdLastFrame();
-        }, STALL_MS);
+        // still at the start after STALL_MS although it has enough data to
+        // play (readyState 3+), treat it as failed. Still downloading (a
+        // slow connection): check again later instead of giving up.
+        const checkStall = () => {
+            if (video.currentTime >= 0.1) return;
+            if (video.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) {
+                stallTimerRef.current = window.setTimeout(checkStall, STALL_MS);
+            } else {
+                holdLastFrame();
+            }
+        };
+        stallTimerRef.current = window.setTimeout(checkStall, STALL_MS);
     }, [holdLastFrame]);
 
     // Pause off screen / in a background tab; restart when it's back.
     useEffect(() => {
         const video = ref.current;
         if (!video) return;
-        let onScreen = true;
+        let onScreen = false;
         const update = () => {
             const visible = onScreen && !document.hidden;
             if (visible === visibleRef.current) return;
@@ -114,7 +128,6 @@ export default function PausedLoopVideo({
         <video
             ref={ref}
             {...props}
-            autoPlay
             muted
             playsInline
             // Moving again: the stall check has done its job.
@@ -124,7 +137,21 @@ export default function PausedLoopVideo({
                 }
                 props.onTimeUpdate?.(e);
             }}
+            // A failed play that came before the length was known: now it
+            // is, show the last frame.
+            onLoadedMetadata={(e) => {
+                const video = e.currentTarget;
+                if (pendingRef.current && video.paused) {
+                    video.currentTime = video.duration;
+                }
+                props.onLoadedMetadata?.(e);
+            }}
             onEnded={() => {
+                // Ignore the "ended" that some browsers fire when
+                // holdLastFrame jumps to the end: that video is holding and
+                // waits to come back into view, rather than retrying (and
+                // flashing the blank first frame) every 1.5s.
+                if (pendingRef.current) return;
                 pauseTimerRef.current = window.setTimeout(restart, PAUSE_MS);
             }}
             // One file: plain src. With a fallback: <source>s in order, and
