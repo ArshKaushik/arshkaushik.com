@@ -14,6 +14,7 @@ export const whatYoureLookingFor: CardSectionData = {
             title: "Visual work that stands on its own",
             description:
                 "It's hard to capture the breadth of my visual work in a single card, but here's a glimpse of what I've designed across different products and industries.",
+            visual: imageSet("what-youre-looking-for", "visual-work-that-stands", ""),
             jd: "We want to open your portfolio, look at something you shipped, and be genuinely impressed. You have opinions about how software should look in the age of generative design.",
         },
         {
