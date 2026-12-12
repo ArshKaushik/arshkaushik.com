@@ -34,6 +34,7 @@ export const whatYoureLookingFor: CardSectionData = {
             title: "Comfortability with AI coding tools",
             description:
                 "They're my friends, colleagues and brainstorming partners at this point. Lately, I've been exploring Superset to manage parallel coding sessions.",
+            visual: imageSet("what-youre-looking-for", "comfortability-with-ai-coding-tools", ""),
             jd: "You aren’t afraid to implement\nfrontend polish.",
         },
         {
@@ -52,6 +53,7 @@ export const whatYoureLookingFor: CardSectionData = {
             title: "Fluency with current tools",
             description:
                 "This page was designed in Figma and developed using cmux. I explore new AI tools almost every week to see how they could fit into my workflow.",
+            visual: imageSet("what-youre-looking-for", "fluency-with-current-tools", ""),
             jd: "Figma mastery is assumed. Past that, you're using Weave, Flora, or whatever comes after them, along with modern prototyping tools, as part of how you normally work.",
         },
     ],
