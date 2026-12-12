@@ -25,6 +25,8 @@ export type EnlargedItem =
     | {
           kind: "video";
           src: string;
+          // A second format, if any (see Collage in _content/types.ts).
+          fallbackSrc?: string;
           // The video's own pixel size. It reserves the right shape before
           // the file loads, so the list doesn't jump.
           width: number;
@@ -274,6 +276,7 @@ function Enlarged({
                             // shape before the file loads.
                             <PausedLoopVideo
                                 src={item.src}
+                                fallbackSrc={item.fallbackSrc}
                                 width={item.width}
                                 height={item.height}
                                 aria-label={item.alt || undefined}

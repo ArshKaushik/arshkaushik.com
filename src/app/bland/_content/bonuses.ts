@@ -27,7 +27,9 @@ export const bonuses: CardSectionData = {
             visual: {
                 kind: "collage",
                 video: {
-                    src: "/bland/bonuses/generative-work/terminal-motion.webm",
+                    src: "/bland/bonuses/generative-work/terminal-motion.mp4",
+                    fallbackSrc:
+                        "/bland/bonuses/generative-work/terminal-motion.webm",
                     width: 2400,
                     height: 1116,
                 },

@@ -24,7 +24,12 @@ export type Visual = {
 export type Collage = {
     kind: "collage";
     video: {
+        // The main file (MP4: every browser plays it, and iPhones replay
+        // it reliably).
         src: string;
+        // Optional second format, used only by a browser that can't play
+        // `src`. The browser downloads just the one it picks.
+        fallbackSrc?: string;
         // The video's pixel size, so the enlarged view can reserve its shape.
         width: number;
         height: number;

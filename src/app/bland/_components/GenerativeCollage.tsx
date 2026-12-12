@@ -59,6 +59,7 @@ export default function GenerativeCollage({
                     It pauses 1.5s on its last frame between runs. */}
                 <PausedLoopVideo
                     src={collage.video.src}
+                    fallbackSrc={collage.video.fallbackSrc}
                     preload="metadata"
                     className="absolute left-0 w-full object-cover"
                     style={{ top: cq(20), height: cq(350) }}
