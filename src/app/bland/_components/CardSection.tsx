@@ -21,10 +21,24 @@ import ProofCard, { cardWidth } from "./ProofCard";
 // named after the section for screen readers. The scrollbar is hidden to
 // match Figma; trackpads, touch, shift + wheel and the keyboard still scroll.
 //
-// The right-edge fade is Figma's own "rightEdgeFade" image (a page-coloured
-// gradient), laid over the row's right edge. It shows 152px at 1440 and
-// scales with the screen below that (10.56vw = 152 / 1440) so it doesn't
-// swallow cards on a phone.
+// The right-edge fade (Figma "rightEdgeFade") is a CSS gradient from
+// see-through to the page colour, laid over the row's right edge. It's 152px
+// at 1440 and scales with the screen below that (10.56vw = 152 / 1440) so it
+// doesn't swallow cards on a phone.
+//
+// The opacity eases in and out (smoothstep: 0, 3, 10, 22, 35, 50, 65, 78,
+// 90, 97, 100%) instead of rising in a straight line. A straight ramp reads
+// as a visible edge where it starts; easing hides where the fade begins and
+// ends. color-mix(var(--color-page) N%, transparent) is the page colour at
+// N% opacity, so it follows the token if the page colour ever changes.
+const fadeStops = [0, 3, 10, 22, 35, 50, 65, 78, 90, 97, 100];
+const fade = `linear-gradient(to right, ${fadeStops
+    .map(
+        (a, i) =>
+            `color-mix(in srgb, var(--color-page) ${a}%, transparent) ${i * 10}%`,
+    )
+    .join(", ")})`;
+
 export default function CardSection({ section }: { section: CardSectionData }) {
     const edge = "max(16px, calc((100% - 600px) / 2))";
     const end = `max(0px, calc(100% - ${edge} - ${cardWidth}))`;
@@ -33,10 +47,7 @@ export default function CardSection({ section }: { section: CardSectionData }) {
             <Column>
                 <SectionHeader title={section.title} subtitle={section.subtitle} />
             </Column>
-            {/* overflow-x-clip: the fade hangs 32px past the screen edge (see
-                below). Clipping hides that part without adding a page-wide
-                sideways scroll. */}
-            <div className="relative w-full overflow-x-clip">
+            <div className="relative w-full">
                 <div
                     tabIndex={0}
                     role="region"
@@ -54,17 +65,10 @@ export default function CardSection({ section }: { section: CardSectionData }) {
                         <ProofCard key={card.title} card={card} />
                     ))}
                 </div>
-                {/* 32px wider than Figma's 152px and shifted 32px past the
-                    screen's right edge. The image's last columns are only
-                    almost opaque, so a sliver of card text could show through
-                    right at the edge; pushing that part off-screen leaves only
-                    the solid end visible. The on-screen fade is still 152px. */}
-                {/* eslint-disable-next-line @next/next/no-img-element -- decorative Figma asset */}
-                <img
-                    src="/bland/right-edge-fade.png"
-                    alt=""
+                <div
                     aria-hidden
-                    className="pointer-events-none absolute inset-y-0 -right-8 h-full w-[calc(min(152px,10.56vw)+32px)] object-cover"
+                    className="pointer-events-none absolute inset-y-0 right-0 w-[min(152px,10.56vw)]"
+                    style={{ backgroundImage: fade }}
                 />
             </div>
         </section>
