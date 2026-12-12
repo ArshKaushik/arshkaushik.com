@@ -19,6 +19,7 @@ export const howIdWorkWithYou: CardSectionData = {
             title: "Changing priorities",
             description:
                 "Having started my design journey at startups and design agencies, I'm accustomed to shifting priorities without losing sight of delivery timelines or design quality.",
+            visual: imageSet("how-id-work-with-you", "changing-priorities", ""),
             jd: "Priorities move around. You might start the week on one surface and spend Wednesday somewhere else, and you'll usually have three or more things going at once.",
         },
         {
