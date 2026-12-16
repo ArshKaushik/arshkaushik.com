@@ -135,6 +135,11 @@ At the landing spot the dot touches the "E", and three things start together:
 - **Goodbye:** the moment it's back in place, the dot's job is done. It
   shrinks to 2px and fades out over `fadeDuration` [160ms].
 - Everything is now back at Step 0, with Experiments as the active link.
+- **Unless you're hovering another page link** (say you moved back to Index
+  while the dot was travelling). That counts as a hover, so the dot **doesn't
+  fade**: it stays awake beside Experiments, ready for the next click, exactly
+  as if you'd just hovered Index (Step 1). It fades once you leave the nav or
+  hover Experiments itself.
 
 ---
 
@@ -196,7 +201,17 @@ work the same way.
   where the dot is, with no fade in between. If you click several times, only
   the latest click counts, so you get at most one extra trip. A link you
   clicked while waiting stays grey until its own trip inks it.
-- **Hovering during a trip** is ignored. The trip owns the dot until it fades.
+- **Hovering during a trip** doesn't change the trip: it owns the dot until
+  the new link settles. But the hover isn't forgotten. When the trip ends, the
+  engine checks which link the mouse is resting on:
+  - **another page link** → the dot stays awake beside the new page (no fade).
+    Without this check, the dot would fade and only come back after you moved
+    the mouse off the link and on again, because the browser announces a
+    hover only once, when the pointer enters.
+  - **the new page's link, or outside the nav** → the dot fades as normal.
+- **Hovering during the fade** (the 160ms after the settle): hovering another
+  page link takes the dot back. It wakes again from wherever the fade had got
+  to, so nothing jumps. Hovering the new page's link lets it finish fading.
 - **Leaving the site's layout mid-trip** (e.g. going to `/bland`, which has no
   sidebar): every animation and timer is cancelled cleanly. Coming back counts
   as a first load.

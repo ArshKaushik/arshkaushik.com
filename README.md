@@ -59,7 +59,7 @@ src/
 │                                 #   _components/, _content/ (copy as typed data), _lib/, its own share card
 ├── components/
 │   ├── Clarity.tsx               #   Microsoft Clarity init (mounted once in layout.tsx)
-│   ├── layout/                   #   Sidebar (≥900px column, Index / Experiments / About switcher), BottomNavPill (<900px:
+│   ├── layout/                   #   Sidebar (≥900px column), PageNav (its Index / Experiments / About links + the dot), BottomNavPill (<900px:
 │   │                             #   identity + current page + native dropdown), PageColumn (the centered 600px column + its mirrored right gutter),
 │   │                             #   Overlay (the shared modal shell: focus, scroll lock, slide-up, close) + BackNav (its <900px Back pill)
 │   ├── sections/                 #   Hero, CaseStudies, Footer, HomeContent (composes the three, reused by both routes above),
@@ -70,6 +70,8 @@ src/
 │   ├── case-study/               #   CaseStudyDetail (shared card + point cards), CaseStudyOverlay (Overlay, sand reveal off)
 │   ├── resume/                   #   The résumé sheet, one file per Figma layer: Resume, ResumeHeader, ResumeSection,
 │   │                             #   ResumeExperience, ResumeEducation, ResumeSkills; ResumeOverlay puts it in Overlay
+│   ├── motion/                   #   JavaScript-driven motion, one folder per interaction (engine + settings.ts of tunables):
+│   │   └── pageNavSwitch/        #     DotEngine.ts (the sidebar page-link dot) + settings.ts (every duration, distance, curve)
 │   └── effects/particleScroll/   #   Sand reveal (on for the résumé, via Overlay's particleReveal): particleScroll.tsx (React wrapper),
 │                                  #   snapshot.ts (card → image via modern-screenshot), engine.ts (WebGL2 sand)
 └── lib/
@@ -82,8 +84,9 @@ src/
     ├── structured-data.ts        # schema.org JSON-LD (Person / WebSite / CreativeWork), built from the content modules
     └── case-studies/             # Case-study content module — typed schema, one file per study
 
-docs/                            # Deep-dive docs explaining non-trivial implementations
-└── assets/                       #   Screenshots referenced by those docs (not served to visitors)
+docs/                             # Deep-dive docs explaining non-trivial implementations (was learn/)
+├── motion/                       #   One doc per animation / micro-interaction (pageNavSwitch.md, …)
+└── assets/                       #   Screenshots and screen recordings referenced by those docs (not served to visitors)
 public/                           # Static assets — all of it referenced; nothing dead is deployed
 ├── thumbnails/<study>.webp       #   Case-study thumbnails, 2208×1184 (home card + detail hero)
 ├── csAssets/<study>/             #   Per-point card illustrations, 1086×900 WebP (Figma PNG export, converted)
@@ -115,6 +118,7 @@ CLAUDE.md                         # Instructions for Claude Code in this repo (g
 - **Case-study point cards** — "What I did" and "Impact" points can render as illustrated cards instead of plain text, opt-in per section.
 - **Design tokens** — colours and fonts are defined once in `globals.css` (`@theme`) and referenced everywhere.
 - **Custom dashed hairlines** — the design's exact dash rhythm isn't achievable with `border-dashed`, so it's painted with a small gradient-based utility system. Walkthrough in [`docs/dashed-borders.md`](docs/dashed-borders.md).
+- **Page-link dot micro-interaction** — in the sidebar, a small black dot carries the "active" black from the old page link to the new one: it drains the old link, arcs left, knocks and inks the new link, then fades. It plays on click, keyboard and back/forward, and a hover mid-trip is honoured when the trip ends. Built with the Web Animations API (transform / opacity / clip-path only, no library); every number lives in `src/components/motion/pageNavSwitch/settings.ts`. Step-by-step walkthrough with screen recordings in [`docs/motion/pageNavSwitch.md`](docs/motion/pageNavSwitch.md).
 - **Spring hover interactions** — case-study cards and sidebar links animate with a spring easing sampled from Figma. Walkthrough in [`docs/case-study-card-hover.md`](docs/case-study-card-hover.md).
 - **Particle sand reveal** *(experimental)* — the résumé sheet dissolves into sand below a line near the bottom of the screen and settles back into place as it scrolls up. It's an opt-in `particleReveal` switch on the shared `Overlay`. It started on the case study but was turned off there because it slowed down skimming a long study; the résumé is short enough that it clears after a little scrolling. The card is snapshotted to an image (`modern-screenshot`) and animated with WebGL2, so it doesn't depend on Chrome's experimental HTML-in-Canvas API. It's a decorative layer on top: the real card stays underneath for clicks, text selection and screen readers, and it switches off under reduced motion or without WebGL2.
 - **Theme-aware favicons** — the browser tab icon switches with the OS/browser colour scheme.
@@ -145,9 +149,11 @@ On `main`: the on-site résumé at `/resume` (desktop + mobile) on a shared `Ove
 
 **On `v1.6.1-blandAI`:** an unlisted page at `app/bland/` (kept out of the sitemap, `llms.txt` and search results; the Sidebar hides itself there). Card visuals load 1x/2x by screen density and open a sharper 3x view on click; the Generative work video ships as MP4 with a WebM fallback and recovers if a phone refuses to replay it. Not on `main` or the live site yet.
 
+**On `v2.0-structuralRefinement`:** the sidebar page-link dot micro-interaction, a new `src/components/motion/` home for JavaScript-driven motion (engine + tunable settings per interaction), and `learn/` renamed to `docs/` with a `docs/motion/` section. Not on `main` or the live site yet.
+
 **Testing on a phone:** run `pnpm dev`, put the phone on the same Wi-Fi and open `http://Arsh-Nimbus-3.local:<port>` (the Mac's Bonjour name) or the "Network" IP address `pnpm dev` prints. Both are allowed via `allowedDevOrigins` in `next.config.ts`; without that, pages load but in-app navigation silently does nothing.
 
-## Learn docs
+## Docs
 
 The [`docs/`](docs/) folder documents the trickier pieces line-by-line — the reasoning behind the code and, where relevant, the debugging story:
 
@@ -160,3 +166,4 @@ The [`docs/`](docs/) folder documents the trickier pieces line-by-line — the r
 - [`docs/svg-thumbnail-blur.md`](docs/svg-thumbnail-blur.md) — *(superseded)* the thumbnail-blur investigation that preceded the current approach.
 - [`docs/inline-svg-thumbnails-explained.md`](docs/inline-svg-thumbnails-explained.md) — *(superseded)* a walkthrough of the earlier inline-SVG thumbnail implementation.
 - [`docs/case-study-refresh-behavior.md`](docs/case-study-refresh-behavior.md) — the case-study refresh/back-button bug and its fix.
+- [`docs/motion/pageNavSwitch.md`](docs/motion/pageNavSwitch.md) — the sidebar page-link dot, step by step: timing, when it plays, how it's built, how to tune it (with screen recordings).

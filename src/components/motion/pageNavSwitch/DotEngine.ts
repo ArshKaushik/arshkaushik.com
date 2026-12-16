@@ -66,6 +66,7 @@ export class DotEngine {
     private pending: string | null = null; // a page change that arrived mid-trip
     private sped = false;
     private hoverTimer: number | undefined;
+    private mouseInNav = false; // a real mouse is over the nav (set on hover, cleared on leave)
     private runId = 0; // bumps on every trip/fade, so stale callbacks can tell they're stale
     private destroyed = false;
 
@@ -118,7 +119,17 @@ export class DotEngine {
 
     hoverLink(href: string, pointerType: string) {
         // Mouse only: a tap on a touch screen fires a fake hover first.
-        if (pointerType !== "mouse" || this.phase !== "idle") return;
+        if (pointerType !== "mouse") return;
+        this.mouseInNav = true;
+        // Mid-trip the trip owns the dot. The hover isn't lost though:
+        // endTrip checks which link the mouse is resting on.
+        if (this.phase === "trip") return;
+        if (this.phase === "fade") {
+            // The dot is on its way out after a trip. Hovering the active
+            // link lets it go; hovering another one takes it back.
+            if (href === this.latest) return;
+            this.stopFade();
+        }
         window.clearTimeout(this.hoverTimer);
         if (href === this.latest) {
             this.sleep(); // hovering the current page does nothing
@@ -132,6 +143,7 @@ export class DotEngine {
     }
 
     leaveNav() {
+        this.mouseInNav = false;
         window.clearTimeout(this.hoverTimer);
         this.sleep();
     }
@@ -332,9 +344,22 @@ export class DotEngine {
         }
 
         // The new link has settled: hand the screen back to the classes
-        // (they already show the final state) and fade the dot out.
+        // (they already show the final state).
         this.cancel(this.textAnims);
         this.setBusy([]);
+
+        // Mouse resting on another page link (moved there mid-trip): that's a
+        // hover, so the dot stays awake beside the new page instead of
+        // fading. It's already there, held by the bounce animation.
+        const hovered = this.hoveredLink();
+        if (hovered && hovered !== to) {
+            this.runId++;
+            this.phase = "idle";
+            this.park(to);
+            return;
+        }
+
+        // Otherwise (mouse on the new page, or outside the nav): fade out.
         const id = ++this.runId;
         this.phase = "fade";
         this.dotAwake = false;
@@ -352,6 +377,24 @@ export class DotEngine {
     }
 
     // ── Helpers ────────────────────────────────────────────────────────
+
+    // Interrupt the after-trip fade and go idle, so a hover can wake the dot.
+    // The wake animates from wherever the fading dot is, so nothing jumps.
+    private stopFade() {
+        this.runId++; // the fade's "finished" callback is now stale
+        this.phase = "idle";
+        if (this.latest) this.park(this.latest);
+    }
+
+    // The page link under the mouse right now, if any. Only trusted while a
+    // real mouse is in the nav (touch screens can leave a sticky :hover).
+    private hoveredLink(): string | null {
+        if (!this.mouseInNav) return null;
+        const link = this.nav.querySelector<HTMLElement>(
+            "[data-page-link]:hover",
+        );
+        return link?.dataset.pageLink ?? null;
+    }
 
     private animateDot(kf: Keyframe[], o: KeyframeAnimationOptions) {
         const a = this.dot.animate(kf, { fill: "forwards", ...o });
@@ -423,12 +466,6 @@ export class DotEngine {
             `[data-page-link="${href}"]`,
         );
         return link ? this.partsOf(link) : null;
-    }
-
-    private allParts(): LinkParts[] {
-        return Array.from(
-            this.nav.querySelectorAll<HTMLElement>("[data-page-link]"),
-        ).map((l) => this.partsOf(l));
     }
 
     private partsOf(link: HTMLElement): LinkParts {
