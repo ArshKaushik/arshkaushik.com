@@ -282,7 +282,7 @@ including `inline-svg.ts`, including `fs`. Browsers don't have `fs`. Build
 fails — for the *whole* app, not just the overlay path, because it's one
 shared module.
 
-This is the same shape of bug as `§5` in `learn/dashed-borders.md` (a
+This is the same shape of bug as `§5` in `docs/dashed-borders.md` (a
 different file, coincidental numbering): a mechanism that operates on the
 *module graph*, invisible from reading either component's own JSX in
 isolation. `CaseStudyDetail.tsx` never mentions the client boundary; you only

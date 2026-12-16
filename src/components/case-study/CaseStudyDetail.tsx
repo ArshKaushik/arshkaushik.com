@@ -248,7 +248,7 @@ function PointCard({ point, span }: { point: CaseStudyPoint; span: boolean }) {
                 scales to the card's width. Deliberately a plain <img>, not
                 next/image: the optimizer is a resampler we don't control, and
                 sharp is a devDependency so it isn't available at runtime anyway
-                (learn/svg-thumbnail-blur.md §9). Lazy because these sit far
+                (docs/svg-thumbnail-blur.md §9). Lazy because these sit far
                 below the fold in a scrolling overlay. */}
             <div className="aspect-[1086/900] w-full overflow-hidden">
                 {/* eslint-disable-next-line @next/next/no-img-element -- see above: next/image is the resampler we're removing, and sharp isn't a runtime dep */}

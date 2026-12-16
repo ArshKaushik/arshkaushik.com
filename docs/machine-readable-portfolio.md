@@ -379,7 +379,7 @@ string terminates the tag early. The standard JSON-LD injection hazard.
 
 > ⚠️ **This reintroduces `dangerouslySetInnerHTML`, deliberately removed last week**
 > (the inline-SVG thumbnail injection). Flagged because that removal is documented in
-> `learn/vercel-isr-quota.md` and `src/lib/case-studies/types.ts`. It's unavoidable —
+> `docs/vercel-isr-quota.md` and `src/lib/case-studies/types.ts`. It's unavoidable —
 > React has no other way to set a `<script>` body — and unlike the thumbnail case the
 > payload is our own `JSON.stringify` output, not file contents. Worth a code comment
 > saying exactly that. It will also be the **first `<script>` tag in the codebase**;
@@ -794,7 +794,7 @@ Verified against fixed instants: `2026-05-31T23:59Z → 4+`,
 value freezes at the last deploy. It refreshes on the first build after 1 June, not
 on 1 June itself. The alternative is a `revalidate` interval, which reintroduces ISR
 **writes** — the meter this project spent a week getting off
-(`learn/vercel-isr-quota.md`). A few weeks of `5+` instead of `6+` is a trivial
+(`docs/vercel-isr-quota.md`). A few weeks of `5+` instead of `6+` is a trivial
 inaccuracy next to hardcoding a number and forgetting it exists.
 
 ### 7. Education without dates — deliberate, and defended in three places
@@ -856,7 +856,7 @@ Measuring the cause: the rendered `<script>` tags are only **1.7 KB** on the hom
 document while `"@type":"Person"` appears once. Two of those three live in the RSC
 flight payload.
 
-**This is the exact doubling mechanism `learn/vercel-isr-quota.md` was written about,
+**This is the exact doubling mechanism `docs/vercel-isr-quota.md` was written about,
 applying again to a different payload.** Anything placed in server-rendered HTML gets
 multiplied by the hydration data. Having just spent a week on that lesson, the estimate
 still ignored it.

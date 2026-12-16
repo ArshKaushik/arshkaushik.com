@@ -5,7 +5,7 @@
 //
 // On dangerouslySetInnerHTML: this is the sole use in the project, and it
 // deliberately reverses a removal (the inline-SVG thumbnail pipeline, see
-// learn/vercel-isr-quota.md). It's unavoidable here — React has no other way to
+// docs/vercel-isr-quota.md). It's unavoidable here — React has no other way to
 // set a <script> body — but the risk profile is different: the payload is our own
 // JSON.stringify output built from typed content modules, not the contents of a
 // file read at build time.
