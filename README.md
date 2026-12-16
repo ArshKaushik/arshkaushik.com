@@ -143,11 +143,7 @@ Built and verified as three separate phases against Figma references at each wid
 
 **Live at [arshkaushik.com](https://arshkaushik.com)** — deployed on Vercel (DNS via Cloudflare), fully responsive across all three breakpoint tiers, with Clarity + PostHog analytics running in production.
 
-On `main`: the on-site résumé at `/resume` (desktop + mobile) on a shared `Overlay`, the sidebar page switcher, the About page (desktop + mobile) and its machine-readable layer, the redesigned bottom nav pill, Vercel Speed Insights, a Twitter / X nav link (also in the schema.org `sameAs` profiles), and the sand reveal on the résumé.
-
-**On `v1.6-experimentsRoute`:** the Experiments page (`/experiments`) with its first 12 experiments, the sidebar's first link renamed to "Index", and the centring gutter moved from the root layout into `PageColumn` so a page can opt out of it. Not on `main` or the live site yet.
-
-**On `v1.6.1-blandAI`:** an unlisted page at `app/bland/` (kept out of the sitemap, `llms.txt` and search results; the Sidebar hides itself there). Card visuals load 1x/2x by screen density and open a sharper 3x view on click; the Generative work video ships as MP4 with a WebM fallback and recovers if a phone refuses to replay it. Not on `main` or the live site yet.
+On `main`: the on-site résumé at `/resume` (desktop + mobile) on a shared `Overlay`, the sidebar page switcher, the About page (desktop + mobile) and its machine-readable layer, the redesigned bottom nav pill, Vercel Speed Insights, a Twitter / X nav link (also in the schema.org `sameAs` profiles), the sand reveal on the résumé, the Experiments page (`/experiments`) with its first 12 experiments (the sidebar's first link renamed to "Index", and the centring gutter moved from the root layout into `PageColumn` so a page can opt out of it), and an unlisted page at `app/bland/` (kept out of the sitemap, `llms.txt` and search results; the Sidebar hides itself there; card visuals load 1x/2x by screen density and open a sharper 3x view on click; the Generative work video ships as MP4 with a WebM fallback and recovers if a phone refuses to replay it).
 
 **On `v2.0-structuralRefinement`:** the sidebar page-link dot micro-interaction, a new `src/components/motion/` home for JavaScript-driven motion (engine + tunable settings per interaction), and `learn/` renamed to `docs/` with a `docs/motion/` section. Not on `main` or the live site yet.
 
