@@ -3,10 +3,11 @@
 import { useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { identity, navLinks, pageNavLinks } from "@/lib/content";
+import { identity, navLinks } from "@/lib/content";
 import { currentPageHref } from "@/lib/nav";
 import NavLink from "@/components/ui/NavLink";
 import BottomNavPill from "./BottomNavPill";
+import PageNav from "./PageNav";
 
 export default function Sidebar() {
     const pathname = usePathname();
@@ -63,17 +64,8 @@ export default function Sidebar() {
                     </p>
                 </Link>
 
-                <nav className="flex w-full flex-col items-start gap-2">
-                    {pageNavLinks.map((link) => (
-                        <NavLink
-                            key={link.label}
-                            href={link.href}
-                            active={link.href === current}
-                        >
-                            {link.label}
-                        </NavLink>
-                    ))}
-                </nav>
+                {/* Index / Experiments / About, with the dot interaction. */}
+                <PageNav current={current} />
 
                 <nav className="flex w-full flex-col items-start gap-2">
                     {navLinks.map((link) => (
