@@ -1,4 +1,4 @@
-// Every tunable number for the sidebar's page-link dot (PageNav.tsx).
+// Every tunable number for the sidebar's page-link dot (DotEngine.ts, used by PageNav.tsx).
 // Change a value, save, and the dev server reloads it. Nothing else to edit.
 //
 // The story the numbers tell (Index → Experiments):
@@ -19,7 +19,7 @@ export const navDotMotion = {
     dotSizeAwake: 4, // size while awake, travelling and hitting
 
     // ── Timing (ms) ─────────────────────────────────────────────────────
-    // How these chain into one trip (with a timing table): learn/motion/pageNavSwitch.md
+    // How these chain into one trip (with a timing table): docs/motion/pageNavSwitch.md
     hoverDelay: 60, // wait this long on a hovered link before the dot wakes (stops flicker when sweeping the nav)
     wakeDuration: 240, // dot growing + appearing
     drainDuration: 180, // black draining out of the old link, plus its tug left and back

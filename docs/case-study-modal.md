@@ -11,14 +11,14 @@ page" pattern in any Next.js App Router project.
 
 > Assumed background: you can read React/TS but are newer to Next.js. Concept
 > boxes marked **▶ Next.js** explain the framework-specific pieces. Related deep
-> dives live in `learn/case-study-card-hover.md` (the card hover + spring easing)
-> and `learn/focus-visible-outline.md` (the focus-ring fix referenced in §8).
+> dives live in `docs/case-study-card-hover.md` (the card hover + spring easing)
+> and `docs/focus-visible-outline.md` (the focus-ring fix referenced in §8).
 >
 > **Superseded in one place:** point 5 below, and every "full standalone page"
 > reference after it, describe the *original* standalone-page design. It was
 > later redesigned to render the dimmed home page behind the case study there
 > too (so a refresh looks the same as arriving via soft nav) — see
-> `learn/case-study-refresh-behavior.md` for why and how. The routing mechanics
+> `docs/case-study-refresh-behavior.md` for why and how. The routing mechanics
 > in this doc (interception, `default.tsx`, the closing logic in §8) are still
 > accurate; only "what the standalone page visually shows" changed.
 
@@ -423,7 +423,7 @@ export default function CaseStudyOverlay({ study }: { study: CaseStudy }) {
 
   // (a11y + bug fix) Move focus INTO the dialog on open, so closing drops focus
   // to <body> instead of leaving a focus ring on the card. Full story:
-  // learn/focus-visible-outline.md
+  // docs/focus-visible-outline.md
   useEffect(() => { dialogRef.current?.focus({ preventScroll: true }); }, []);
 
   // ENTER animation: flip `open` true after mount, on the next paint frame.
@@ -639,7 +639,7 @@ there*.
 - **Favicons / other file-based metadata override config** — unrelated to the modal
   but the same "file conventions win" theme (see the favicon change).
 - **The stray focus ring after Esc** was a real bug fixed by moving focus into the
-  dialog — see `learn/focus-visible-outline.md`.
+  dialog — see `docs/focus-visible-outline.md`.
 
 ---
 

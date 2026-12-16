@@ -16,7 +16,7 @@ import {
 // Why this exists: an AI asked "find me a product designer who can also code" or
 // "assess this candidate" has to work out who the site is about. Prose makes that
 // a guess; structured data makes it a lookup. Full reasoning, including what this
-// deliberately does NOT claim, in learn/machine-readable-portfolio.md.
+// deliberately does NOT claim, in docs/machine-readable-portfolio.md.
 //
 // Nothing here is authored copy. Every string is either quoted from the content
 // modules or derived from them — the one exception is Person.description, which

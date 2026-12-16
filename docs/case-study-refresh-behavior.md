@@ -4,7 +4,7 @@ The story of a bug report that started as "I can't get back to home" and ended
 as a redesign of how the standalone case-study page works — plus three false
 alarms during verification that are worth knowing about on their own.
 
-Supersedes part of `learn/case-study-modal.md`'s original spec (its point 5 and
+Supersedes part of `docs/case-study-modal.md`'s original spec (its point 5 and
 the "full standalone page" framing throughout) — that doc describes the
 *previous* standalone-page design; this one explains why it changed and what
 replaced it.
@@ -67,7 +67,7 @@ Here `BackNav` isn't hidden, and every simulated test said it should work:
 correct position, correct element on top in hit-testing, no console or
 hydration errors, `mouse.click()` and `touchscreen.tap()` both succeeded.
 Real WebKit — which is what actually caught the SVG-blur bug Chromium
-couldn't (`learn/svg-thumbnail-blur.md`) — couldn't even reach this sandbox's
+couldn't (`docs/svg-thumbnail-blur.md`) — couldn't even reach this sandbox's
 dev server to test against (same networking limitation hit during that
 investigation).
 
@@ -93,7 +93,7 @@ it removes the redundant, still-mounted control from the DOM entirely
 whenever it doesn't need to exist, closing off the whole category of risk
 rather than continuing to rely on layering to hide something that's still
 there. **This is the one piece of this doc that still needs a human with a
-real phone to fully confirm** — mirroring `learn/dashed-borders.md` §6c's
+real phone to fully confirm** — mirroring `docs/dashed-borders.md` §6c's
 honesty about a zoom bug that couldn't be automated-verified either.
 
 ---
@@ -197,7 +197,7 @@ not just reasoned — see §7.
 
 **One cost worth naming plainly:** every case-study page now also ships the
 full home page's markup, including all three (large, inline-SVG —
-`learn/svg-thumbnail-blur.md`) case-study thumbnails again. That's a real,
+`docs/svg-thumbnail-blur.md`) case-study thumbnails again. That's a real,
 measurable page-weight increase on what were previously the lightest pages on
 the site. Flagged before the redesign was chosen, flagged again here.
 
@@ -274,7 +274,7 @@ after editing five files and restarting the dev server; Escape and
 backdrop-click both appeared to do nothing on a freshly-visited route.
 Re-running the *identical* test against a route that had already been hit
 once (i.e., Turbopack had already compiled it) passed cleanly. This is the
-same lesson `learn/focus-visible-outline.md` §6 already documented from a
+same lesson `docs/focus-visible-outline.md` §6 already documented from a
 different bug: **Turbopack dev compiles routes lazily, on first request** —
 the very first hit to a route can still be mid-compile when a fixed,
 short wait elapses, especially once you're also waiting out this
@@ -325,7 +325,7 @@ the real element immediately, and the click worked on the first try.
 - **Turbopack dev compiles lazily per route.** A test (or a person) hitting
   a route for the first time in a session can see stale/slow behavior that
   has nothing to do with the code. Warm up, or don't trust the very first
-  hit — same lesson as `learn/focus-visible-outline.md` §6, from an
+  hit — same lesson as `docs/focus-visible-outline.md` §6, from an
   unrelated bug, which is itself a signal this is worth remembering as a
   house rule, not a one-off.
 - **`:has-text()` (and similar substring matchers) can silently match the

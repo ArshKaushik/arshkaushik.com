@@ -29,7 +29,7 @@ import {
 // ~40 of those are the nav rendered twice. An AI handed this portfolio and asked
 // to assess it, that fetches only one URL and doesn't follow links, is judging
 // Arsh on about a hundred words. This file turns that single fetch into a
-// complete brief. Full reasoning: learn/machine-readable-portfolio.md.
+// complete brief. Full reasoning: docs/machine-readable-portfolio.md.
 //
 // Every line is assembled from the same content modules the pages render from —
 // there is no second copy of anything to drift out of sync, so a reworded stat
