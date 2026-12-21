@@ -15,3 +15,11 @@ Rules:
 ## Git
 
 - Whenever the user asks to push to origin (e.g. "push origin", "push to origin", "commit and push"), FIRST update `README.md` to reflect what's being pushed (project structure, notable features, docs, status), THEN run `graphify update .` so the local knowledge graph matches the code being pushed — then commit and push. Never push without bringing the README up to date in the same push.
+
+## Image assets
+
+- Every raster image Arsh adds (thumbnails, card images, screenshots, frames) is exported from Figma at **4x the size it is displayed at** — the largest CSS size it's shown at on the site. E.g. the home case-study thumbnails are shown at 820×473, so the files are 3280×1892.
+- One 4x file per image, used everywhere; no 1x/2x/3x `srcset` sets. 2x exports looked soft on a 1x external monitor and at in-between widths; 4x (what production used) stays crisp on every screen and when zoomed.
+- Arsh drops PNGs in; convert each to **lossless WebP** (PIL: `lossless=True, quality=100, method=6, exact=True`), check it is pixel-identical to the PNG, then delete the PNG.
+- If a delivered asset is under 4x for its display size, flag it to Arsh before using it — don't upscale it.
+- Doesn't apply to SVGs or video.
