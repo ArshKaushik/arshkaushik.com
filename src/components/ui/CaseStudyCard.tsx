@@ -29,10 +29,9 @@ export default function CaseStudyCard({
         // fills the width at that ratio. That makes the card 127 + 473 = 600px tall at 820,
         // and a little shorter as the card narrows, never cropping the image.
         //
-        // The border lives on an ::after laid over everything, like Figma's
-        // inside stroke, so it doesn't take space and the image runs under it
-        // at the full 820px. squircle-12 = smoothed corners (globals.css);
-        // overflow-hidden clips the image to the same shape.
+        // card-surface (globals.css) is the white fill, the #eee edge drawn as
+        // an inside outline (no space taken, so the image runs under it at the
+        // full 820px), the smoothed 12px corners and the clip.
         //
         // Width from 900px up: the card starts at the column's left edge and
         // reaches into the right margin, as far as the column's own left
@@ -44,7 +43,7 @@ export default function CaseStudyCard({
         <Link
             href={`/work/${slug}`}
             scroll={false}
-            className="relative flex w-full flex-col items-start overflow-hidden squircle-12 bg-surface transition-opacity after:pointer-events-none after:absolute after:inset-0 after:squircle-12 after:border after:border-border after:content-[''] focus-visible:z-10 active:opacity-70 min-[900px]:w-[min(820px,calc(600px_+_round((100cqw_-_600px)/2,1px)))]"
+            className="card-surface relative flex w-full flex-col items-start transition-opacity focus-visible:z-10 active:opacity-70 min-[900px]:w-[min(820px,calc(600px_+_round((100cqw_-_600px)/2,1px)))]"
         >
             <div className="flex w-full max-w-[600px] flex-col items-start gap-2 p-6">
                 <h3 className="w-full font-serif text-[24px] leading-[31px] text-textPrimary">

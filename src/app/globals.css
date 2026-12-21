@@ -8,7 +8,7 @@
     --color-textSecondarySurface: #767676;
     --color-stroke: #d8d8d8;
     --color-overlay: #111111; /* case-study overlay backdrop — used at /12 opacity */
-    --color-border: #eeeeee; /* home case-study card edge (Figma "border") */
+    --color-border: #eeeeee; /* card edge (Figma "border"), see card-surface */
 
     --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
     --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
@@ -293,14 +293,59 @@
 
    Browsers without corner-shape (Safari, Firefox as of late 2026) skip the
    @supports block and draw a plain border-radius of the given size. The
-   border and overflow clipping follow whichever shape is drawn. */
+   border and overflow clipping follow whichever shape is drawn.
+
+   The two fitted values live on :root so card-surface (below) uses the same
+   curve. (card-surface can't @apply squircle-12: Next's CSS build silently
+   drops a custom utility that @applies another one.) */
+:root {
+    --squircle-k: 1.4;
+    --squircle-scale: 1.25;
+}
+
 @utility squircle-* {
     border-radius: calc(--value(integer) * 1px);
 
     @supports (corner-shape: superellipse(2)) {
-        --squircle-k: 1.4;
-        --squircle-scale: 1.25;
         border-radius: calc(--value(integer) * 1px * var(--squircle-scale));
+        corner-shape: superellipse(var(--squircle-k));
+    }
+}
+
+/* ---------------------------------------------------------------------------
+   Card surface: `card-surface`
+   ---------------------------------------------------------------------------
+   The look of a card-like block (Figma: the home case-study cards): white
+   fill, 1px #eee edge, 12px smoothed corners (the same fitted curve as
+   squircle-12), content clipped to the shape.
+
+   The edge is an outline, not a border. A border takes space (the content
+   would sit 1px further in than in Figma); an outline never does.
+   outline-offset: -1px pulls it 1px inside the edge, the same as Figma's
+   inside stroke, and outlines paint on top of the content, so it runs over
+   an edge-to-edge image the way Figma's stroke does. It follows the smoothed
+   corners like the clip does.
+
+   Focus: browsers draw the keyboard focus ring with outline too, and this
+   outline would replace it (a keyboard user would only see the faint edge).
+   So on :focus-visible the outline switches to the browser's own ring
+   (outline-style: auto) for as long as the card has keyboard focus. Sizes
+   never change either way; outlines take no space.
+   --------------------------------------------------------------------------- */
+@utility card-surface {
+    border-radius: 12px;
+    overflow: hidden;
+    background-color: var(--color-surface);
+    outline: 1px solid var(--color-border);
+    outline-offset: -1px;
+
+    &:focus-visible {
+        outline: auto;
+        outline-offset: 0;
+    }
+
+    @supports (corner-shape: superellipse(2)) {
+        border-radius: calc(12px * var(--squircle-scale));
         corner-shape: superellipse(var(--squircle-k));
     }
 }
