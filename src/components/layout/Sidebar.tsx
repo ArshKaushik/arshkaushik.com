@@ -51,7 +51,7 @@ export default function Sidebar() {
             <BottomNavPill hideBottomPill={isOverlayRoute} />
 
             {/* 900px and up: the sticky sidebar column. */}
-            <aside className="sticky top-0 z-40 hidden h-screen w-[260px] shrink-0 flex-col items-start justify-between gap-6 bg-page px-10 pt-11 pb-10 min-[900px]:flex">
+            <aside className="sticky top-0 z-40 hidden h-screen w-[200px] shrink-0 flex-col items-start justify-between gap-6 bg-page px-10 pt-11 pb-10 min-[900px]:flex">
                 <Link
                     href="/"
                     className="flex flex-col items-start gap-2 whitespace-nowrap"

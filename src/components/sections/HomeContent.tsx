@@ -5,7 +5,7 @@ import PageColumn from "@/components/layout/PageColumn";
 
 export default function HomeContent() {
     return (
-        <PageColumn>
+        <PageColumn rails={false}>
             <Hero />
             <CaseStudies />
             <Footer />

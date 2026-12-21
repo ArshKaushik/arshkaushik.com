@@ -8,6 +8,7 @@
     --color-textSecondarySurface: #767676;
     --color-stroke: #d8d8d8;
     --color-overlay: #111111; /* case-study overlay backdrop — used at /12 opacity */
+    --color-border: #eeeeee; /* home case-study card edge (Figma "border") */
 
     --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
     --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
@@ -206,16 +207,15 @@
 /* ---------------------------------------------------------------------------
    Responsive gutter + pixel-snapped centering for the 600px content column
    ---------------------------------------------------------------------------
-   Two Figma reference frames define this: the original desktop frame (1440px
-   viewport) shows the column with a 160px gap after the sidebar; a 900px-
-   viewport frame shows the SAME 260px sidebar and 600px column, but flush
-   against the sidebar (0px gap), with 40px left unclaimed on the right.
+   The desktop frame (1440px viewport, Figma 1519:113971) has a 200px sidebar
+   and the 600px column centered in the rest, with a 200px phantom gutter on
+   the right mirroring the sidebar (so the column sits 220px after it).
 
    `snap-gutter-r` mirrors the sidebar's width as a phantom right gutter so
    `snap-center-x` below can center the column as if flanked by two rails.
-   860 = sidebar(260) + column(600) — the viewport width at which the gutter
-   alone would hit 0. The gutter is clamped between the two Figma data points:
-   40px at a 900px viewport, 260px (unchanged) at 1120px and up. Below 1120,
+   800 = sidebar(200) + column(600) — the viewport width at which the gutter
+   alone would hit 0. The gutter is clamped between 40px (floor) and 200px
+   (the sidebar width, reached at 1000px and up). Below 1000,
    the centering formula below always resolves to a flush 0px margin (proven
    algebraically), so the transition is perfectly smooth with no breakpoint
    needed — only this one utility's value moves.
@@ -230,7 +230,7 @@
     padding-right: 0px;
 
     @media (min-width: 900px) {
-        padding-right: clamp(40px, calc(100vw - 860px), 260px);
+        padding-right: clamp(40px, calc(100vw - 800px), 200px);
     }
 }
 
@@ -273,6 +273,35 @@
     @media (min-width: 600px) {
         width: 600px;
         margin-left: max(0px, round(calc((100% - 600px) / 2), 1px));
+    }
+}
+
+/* ---------------------------------------------------------------------------
+   Smoothed ("squircle") corners: `squircle-12`, `squircle-8`
+   ---------------------------------------------------------------------------
+   Figma gives the home case-study cards (12px) and their thumbnails (8px)
+   60% corner smoothing. CSS has no Figma-smoothing switch, but
+   `corner-shape: superellipse(k)` bends a border-radius into the same family
+   of curve. Figma's smoothing also stretches the curve further along each
+   edge than the radius itself, so the radius is scaled up a little to match.
+
+   --squircle-k (higher = flatter sides, squarer corner) and --squircle-scale
+   (how far the curve reaches) were fitted, not eyeballed: Figma's own 60%
+   smoothing path (the figma-squircle formula) was rasterized at 4x next to
+   every k 1.0–2.6 / scale 1.0–2.0 pair, and 1.4 / 1.25 was the closest for
+   both the 12px and the 8px corner (about half the error of a plain radius).
+
+   Browsers without corner-shape (Safari, Firefox as of late 2026) skip the
+   @supports block and draw a plain border-radius of the given size. The
+   border and overflow clipping follow whichever shape is drawn. */
+@utility squircle-* {
+    border-radius: calc(--value(integer) * 1px);
+
+    @supports (corner-shape: superellipse(2)) {
+        --squircle-k: 1.4;
+        --squircle-scale: 1.25;
+        border-radius: calc(--value(integer) * 1px * var(--squircle-scale));
+        corner-shape: superellipse(var(--squircle-k));
     }
 }
 

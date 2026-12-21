@@ -78,7 +78,9 @@ function body(): string {
         `- Based in: ${location.city}, ${location.region}`,
     ];
 
+    // Experience and Based in are already written out (more fully) above.
     for (const stat of stats) {
+        if (stat.label === "Experience" || stat.label === "Based in") continue;
         out.push(`- ${stat.label}: ${stat.value}`);
     }
 

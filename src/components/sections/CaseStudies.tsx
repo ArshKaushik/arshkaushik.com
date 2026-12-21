@@ -3,12 +3,10 @@ import CaseStudyCard from "@/components/ui/CaseStudyCard";
 
 export default function CaseStudies() {
     return (
-        <section className="flex w-full flex-col items-start">
-            <div className="flex w-full items-start p-6">
-                <h2 className="text-[16px] font-normal text-textSecondaryPage">
-                    Selected work
-                </h2>
-            </div>
+        <section className="flex w-full flex-col items-start gap-4">
+            {/* Not shown in the design, but kept for screen readers so the
+                headings still go h1 (tagline) → h2 → h3 (each card). */}
+            <h2 className="sr-only">Selected work</h2>
 
             {caseStudies.map((study, index) => (
                 <CaseStudyCard

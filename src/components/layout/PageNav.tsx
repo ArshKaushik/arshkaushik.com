@@ -58,7 +58,7 @@ export default function PageNav({ current }: { current: string }) {
                         href={link.href}
                         data-page-link={link.href}
                         aria-current={active ? "page" : undefined}
-                        className="group/link flex h-7 w-[180px] items-center whitespace-nowrap text-[12px]"
+                        className="group/link flex h-7 w-[120px] items-center whitespace-nowrap text-[12px]"
                         onPointerEnter={(e) =>
                             engineRef.current?.hoverLink(
                                 link.href,
