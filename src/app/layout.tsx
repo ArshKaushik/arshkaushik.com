@@ -57,7 +57,7 @@ export default function RootLayout({
 }: Readonly<{
     children: React.ReactNode;
     // `modal` is a PARALLEL ROUTE slot (the app/@modal folder). It renders
-    // alongside `children`, letting the case-study overlay layer on top of the
+    // alongside `children`, letting the résumé overlay layer on top of the
     // home page without the home unmounting. See app/@modal/*.
     modal: React.ReactNode;
 }>) {

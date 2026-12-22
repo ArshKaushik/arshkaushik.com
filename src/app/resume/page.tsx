@@ -5,7 +5,7 @@ import HomeContent from "@/components/sections/HomeContent";
 import ResumeOverlay from "@/components/resume/ResumeOverlay";
 
 // The STANDALONE résumé page: a direct load / refresh / shared link to
-// /resume. Same arrangement as work/[slug]/page.tsx: the home page dimmed
+// /resume. The home page dimmed
 // behind the overlay, with closeHref="/" because there's no in-app history to
 // go back through. The og:image is inherited from app/opengraph-image.png.
 

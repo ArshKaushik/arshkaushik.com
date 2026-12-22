@@ -17,7 +17,7 @@ const allLinks = [...pageNavLinks, ...navLinks];
 export default function BottomNavPill({
     hideBottomPill = false,
 }: {
-    // True on a case-study route: CaseStudyOverlay's own BackNav pill takes
+    // True on a case-study page or the résumé: their own BackNav pill takes
     // this exact spot (see Sidebar.tsx).
     hideBottomPill?: boolean;
 }) {

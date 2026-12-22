@@ -5,19 +5,19 @@ import { useRouter } from "next/navigation";
 import BackNav from "./BackNav";
 import ParticleScrollReveal from "@/components/effects/particleScroll/particleScroll";
 
-// The dimmed overlay that presents a card (a case study, the résumé) on top of
-// the page. It owns the modal behaviour; the card itself comes in as children.
-// Wrapped by CaseStudyOverlay and ResumeOverlay. Described below for the case
-// study; /resume works the same way with app/@modal/(.)resume + app/resume.
+// The dimmed overlay that presents a card (today only the résumé, via
+// ResumeOverlay) on top of the page. It owns the modal behaviour; the card
+// itself comes in as children. Case studies used to open in it too; they are
+// normal pages now (app/work/[slug]).
 // Two callers, same presentation:
-//   • the intercepted route (app/@modal/(.)work/[slug]) on a soft navigation
-//     — the real home page is already mounted behind it, closing calls
+//   • the intercepted route (app/@modal/(.)resume) on a soft navigation
+//     — the real page is already mounted behind it, closing calls
 //     router.back() (the default below, no closeHref passed).
-//   • the standalone page (app/work/[slug]/page.tsx) on a hard load/refresh
+//   • the standalone page (app/resume/page.tsx) on a hard load/refresh
 //     — it renders HomeContent itself (not "already mounted", just rendered
 //     alongside), and passes closeHref="/" since there's no in-app history
 //     to reverse; closing navigates there directly instead.
-// This makes a refresh mid-case-study look identical to arriving via soft
+// This makes a refresh mid-résumé look identical to arriving via soft
 // nav, rather than dropping to a bare, home-less standalone page.
 //
 // Motion (Figma): the backdrop fades in and the card SLIDES UP from the bottom
@@ -50,8 +50,8 @@ export default function Overlay({
     // (closing calls router.back()), passed as "/" by the standalone page
     // (closing navigates there directly instead).
     closeHref?: string;
-    // The sand reveal on the card. Off everywhere for now (archived; see
-    // CaseStudyOverlay.tsx); pass it to turn the effect back on.
+    // The sand reveal on the card (components/effects/particleScroll).
+    // ResumeOverlay turns it on.
     particleReveal?: boolean;
     children: React.ReactNode;
 }) {
@@ -179,7 +179,7 @@ export default function Overlay({
     // transition). router.back() when there's real history to reverse (the
     // intercepted overlay); router.replace(closeHref) for the standalone page
     // — replace, not push, so the browser Back button doesn't return to the
-    // case study the user JUST closed (their original /work/[slug] entry is
+    // résumé the user JUST closed (their original /resume entry is
     // still in history from however they arrived).
     const close = useCallback(() => {
         if (closingRef.current) return;
@@ -260,7 +260,7 @@ export default function Overlay({
                 shrink against. The consequence: the dialog's items-center now
                 centers nothing (this div already fills 100%), so this div
                 needs its OWN justify-center for its child — same arrangement
-                as the standalone page's wrapper (work/[slug]/page.tsx).
+                as the standalone page's wrapper (app/resume/page.tsx).
 
                 NO onClick here (a past version had stopPropagation on this
                 div, a real bug): this div is w-full, spanning the ENTIRE

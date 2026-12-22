@@ -3,16 +3,15 @@
 import Link from "next/link";
 import { navLinkClassName } from "@/components/ui/NavLink";
 
-// Below 900px, opening a case study or the résumé replaces Sidebar's bottom pill with this
-// "Back" pill (Figma node 492:64765) — same dashed/shadow/positioning treatment,
-// just centered on one item instead of spread between identity + 4 links.
-// `min-[900px]:hidden` because at >=900px the case study goes back to being an
-// inset overlay/inline page (Sidebar's own pill stays visible instead).
+// Below 900px, a case study page or the résumé replaces Sidebar's bottom pill
+// with this "Back" pill (Figma node 492:64765) — same dashed/shadow/positioning
+// treatment, just centered on one item instead of spread between identity + 4
+// links. `min-[900px]:hidden` because at >=900px the sidebar is back (and the
+// résumé is an inset overlay), so no pill is needed.
 //
-// Two callers, two genuinely different behaviors: the intercepted overlay route
-// closes an in-app layer (reuses its existing close()), while the standalone
-// page has no client-side history to reverse through a hard load, so it just
-// navigates home. Hence exactly one of href / onClick, not both.
+// Two kinds of caller: the intercepted résumé overlay closes an in-app layer
+// (reuses its existing close()), while the case study page and the standalone
+// résumé page just link home. Hence exactly one of href / onClick, not both.
 type Props = (
     | { href: string; onClick?: undefined }
     | { href?: undefined; onClick: () => void }

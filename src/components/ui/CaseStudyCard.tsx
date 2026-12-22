@@ -14,13 +14,6 @@ export default function CaseStudyCard({
     isFirst?: boolean;
 }) {
     return (
-        // scroll={false}: on a soft navigation Next.js scrolls the new
-        // content into view. The case study opens as a `position: fixed`
-        // overlay, which Next skips, so it scrolled the next element in
-        // the page instead — its hidden route announcer at the very bottom —
-        // dragging the home page behind the overlay to its end (and back up
-        // on close). The overlay needs no scrolling, so turn it off here.
-        //
         // Figma 1540:144093. A rounded white panel with no padding of its
         // own: title + description in a 24px-padded header, then the
         // thumbnail edge to edge underneath. The thumbnails are exported from
@@ -42,7 +35,6 @@ export default function CaseStudyCard({
         // window, 820px at 1440.
         <Link
             href={`/work/${slug}`}
-            scroll={false}
             className="card-surface relative flex w-full flex-col items-start transition-opacity focus-visible:z-10 active:opacity-70 min-[900px]:w-[min(820px,calc(600px_+_round((100cqw_-_600px)/2,1px)))]"
         >
             <div className="flex w-full max-w-[600px] flex-col items-start gap-2 p-6">

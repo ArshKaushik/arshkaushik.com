@@ -11,7 +11,7 @@ import PageNav from "./PageNav";
 
 export default function Sidebar() {
     const pathname = usePathname();
-    // On a case-study page below 900px, CaseStudyOverlay's own BackNav pill
+    // On a case-study page below 900px, the page's own BackNav pill
     // takes the bottom pill's exact spot (fixed bottom-5 left-1/2). The pill
     // isn't rendered there at all rather than left underneath by stacking
     // order (z-40 vs BackNav's z-50), which is fragile on real touch hardware.

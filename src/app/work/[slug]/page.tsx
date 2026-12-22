@@ -2,18 +2,17 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { caseStudies } from "@/lib/case-studies";
 import { identity } from "@/lib/content";
-import HomeContent from "@/components/sections/HomeContent";
-import CaseStudyOverlay from "@/components/case-study/CaseStudyOverlay";
+import PageColumn from "@/components/layout/PageColumn";
+import BackNav from "@/components/layout/BackNav";
+import CaseStudyDetail from "@/components/case-study/CaseStudyDetail";
+import Footer from "@/components/sections/Footer";
 import JsonLd from "@/components/JsonLd";
 import { caseStudySchema } from "@/lib/structured-data";
 
-// The STANDALONE case-study page: what you get on a direct load / refresh /
-// shared link to /work/[slug] (interception only happens on soft, in-app
-// navigation). Renders HomeContent (the same home page markup) dimmed behind
-// CaseStudyOverlay with closeHref="/", so a hard load/refresh looks identical
-// to arriving via the intercepted overlay instead of dropping to a bare,
-// home-less page — see CaseStudyOverlay.tsx's file-level comment for the
-// closeHref mechanism.
+// A case study page (Figma 1573:159322): the same 600px column as Home and
+// About, with the study and the footer. It used to open as a modal over the
+// home page; that overlay is gone, and every visit to /work/[slug] (a card
+// click, a refresh, a shared link) gets this page.
 
 export function generateStaticParams() {
     return caseStudies.map((study) => ({ slug: study.slug }));
@@ -59,13 +58,15 @@ export default async function CaseStudyPage({
     if (!study) notFound();
     return (
         <>
-            <HomeContent />
-            <CaseStudyOverlay study={study} closeHref="/" />
-            {/* This study as a schema.org CreativeWork. Only on the STANDALONE
-                route — the intercepted @modal route fires solely on a soft
-                in-app click, which is a human-only path; crawlers and AI
-                fetchers always land here. Same reason this is the only one of
-                the two with generateMetadata. */}
+            <PageColumn>
+                <CaseStudyDetail study={study} />
+                <Footer />
+            </PageColumn>
+            {/* Below 900px: the "Back" pill to Home, in place of the bottom
+                nav pill (Sidebar hides that one on /work/*). */}
+            <BackNav href="/" />
+            {/* This study as a schema.org CreativeWork, for crawlers and AI
+                fetchers. */}
             <JsonLd data={caseStudySchema(study)} />
         </>
     );

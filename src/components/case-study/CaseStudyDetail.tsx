@@ -1,4 +1,6 @@
 import type { CaseStudy, CaseStudyPoint } from "@/lib/case-studies";
+import DisplayHeading from "@/components/ui/DisplayHeading";
+import CardStrip from "@/components/ui/CardStrip";
 
 const renderInline = (s: string): React.ReactNode => {
     const stripEmphasis = (t: string) =>
@@ -44,93 +46,51 @@ const renderInline = (s: string): React.ReactNode => {
     return nodes.length === 1 ? nodes[0] : nodes;
 };
 
+// The case study page's content (Figma 1573:159322), inside PageColumn's
+// 600px column. Text blocks are inset 24px (px-6) like the rest of the
+// column; the card strips start at the column's edge and run out past it.
+// 40px between blocks. Body copy on the grey page is textSecondaryPage; copy
+// inside the white cards is textSecondarySurface, as on the home cards.
 export default function CaseStudyDetail({ study }: { study: CaseStudy }) {
     return (
-        <article className="flex w-[800px] min-w-0 max-w-full flex-col gap-8 dashed dash-x dash-y bg-surface p-4 min-[600px]:p-8">
-            {/* title + summary */}
-            <div className="flex w-full flex-col gap-2">
-                <h1 className="font-serif text-[28px] text-textPrimary">
-                    {study.title}
-                </h1>
-                <p className="text-[14px] leading-relaxed text-textSecondarySurface">
-                    {renderInline(study.subtitle)}
-                </p>
-            </div>
+        <article className="flex w-full flex-col items-start gap-10">
+            {/* Hero: title + summary, then the details rows. */}
+            <div className="flex w-full flex-col gap-5">
+                <div className="flex w-full flex-col gap-5 px-6">
+                    <DisplayHeading>{study.title}</DisplayHeading>
+                    <p className="text-[16px] leading-[22px] text-textPrimary">
+                        {renderInline(study.subtitle)}
+                    </p>
+                </div>
 
-            {/* Visual: the study's thumbnail (the same file as the home card),
-                cropped to fill; an empty grey block until set — bg-page against
-                the article's bg-surface, so an unset thumbnail reads as a
-                deliberate grey block here, unlike the card where it's invisible.
-                Center crop (object-cover's default; the card uses object-left
-                instead) — this is what preserveAspectRatio="xMidYMid slice" did
-                while the thumbnail was an inline <svg>.
-                Above the fold whenever the overlay opens, so it loads eagerly.
-                aspect-[736/394] (not a fixed height): 736 = the article's
-                content width at its original 800px/p-8 size (800-64), so this
-                ratio reproduces the exact desktop height (394px) at that
-                width AND scales correctly at any narrower width the article
-                shrinks to — verified against Figma 540:90180 (370 wide,
-                198.07 tall at 402px: 198.07/370 = 394/736 to 5 significant
-                figures). Applies at every breakpoint, not just this one. */}
-            <div className="relative aspect-[736/394] w-full overflow-hidden bg-page">
-                {study.thumbnail && (
-                    // eslint-disable-next-line @next/next/no-img-element -- next/image is the resampler we removed; sharp is a devDependency so it isn't available at runtime anyway
-                    <img
-                        src={study.thumbnail}
-                        alt=""
-                        loading="eager"
-                        fetchPriority="high"
-                        decoding="async"
-                        className="block size-full object-cover"
-                    />
-                )}
+                {/* A <dl> description list rather than divs: <dt> is the term
+                    (Role, Team, Timeline) and <dd> its value, so screen readers
+                    hear each value as belonging to its label. */}
+                <dl className="flex w-full flex-col gap-4 px-6 text-[14px] leading-[20px]">
+                    {study.meta.map((row) => (
+                        <div key={row.label} className="flex w-full gap-3">
+                            <dt className="w-[100px] shrink-0 text-textPrimary">
+                                {renderInline(row.label)}
+                            </dt>
+                            <dd className="min-w-0 flex-1 text-textSecondaryPage">
+                                {renderInline(row.value)}
+                            </dd>
+                        </div>
+                    ))}
+                </dl>
             </div>
-
-            {/* Metadata table — dashed box, dashed divider between rows.
-                Built as a <dl> DESCRIPTION LIST rather than divs: <dt> is the
-                term (Role, Team, Timeline) and <dd> its description, which is
-                the semantically correct pairing for label/value data. Screen
-                readers announce it as a list of pairs, so the value is heard
-                as belonging to its label instead of as two unrelated runs of
-                text.
-                Below 600px (not the Figma design's nominal 480px handoff —
-                see snap-center-x's comment in globals.css for why 600 is the
-                real floor) each row stacks label-above-value (Figma
-                540:90180's stat rows show this), matching gap-2; at 600px+
-                it's the original side-by-side dt/dd row, unchanged. */}
-            <dl className="flex w-full flex-col dashed dash-x dash-y">
-                {study.meta.map((row, i) => (
-                    <div
-                        key={row.label}
-                        className={`flex w-full flex-col items-start gap-2 p-6 min-[600px]:flex-row min-[600px]:items-start min-[600px]:gap-3 ${
-                            i < study.meta.length - 1 ? "dashed dash-b" : ""
-                        }`}
-                    >
-                        <dt className="w-full shrink-0 text-[14px] text-textPrimary min-[600px]:w-[120px]">
-                            {renderInline(row.label)}
-                        </dt>
-                        <dd className="w-full text-[14px] leading-relaxed text-textSecondaryPage min-[600px]:flex-1">
-                            {renderInline(row.value)}
-                        </dd>
-                    </div>
-                ))}
-            </dl>
 
             {/* Company / context paragraph (same across studies). */}
-            <p className="text-[14px] leading-relaxed text-textSecondarySurface">
+            <p className="w-full px-6 text-[14px] leading-[20px] text-textSecondaryPage">
                 {renderInline(study.context)}
             </p>
 
             <Section heading="The Problem">
-                <p className="text-[14px] leading-relaxed text-textSecondarySurface">
-                    {renderInline(study.problem)}
-                </p>
+                <Body>{study.problem}</Body>
             </Section>
 
             <Section heading="The Real Problem">
-                <p className="text-[14px] leading-relaxed text-textSecondarySurface">
-                    {renderInline(study.realProblem)}
-                </p>
+                <Body>{study.realProblem}</Body>
             </Section>
 
             <PointsSection heading="What I did" points={study.whatIDid} />
@@ -138,14 +98,13 @@ export default function CaseStudyDetail({ study }: { study: CaseStudy }) {
             <PointsSection heading="Impact" points={study.impact} />
 
             <Section heading="The Hardest Call">
-                <p className="text-[14px] leading-relaxed text-textSecondarySurface">
-                    {renderInline(study.hardestCall)}
-                </p>
+                <Body>{study.hardestCall}</Body>
             </Section>
         </article>
     );
 }
 
+// A text section: 20px heading, 8px, then its copy. Inset 24px.
 function Section({
     heading,
     children,
@@ -154,31 +113,39 @@ function Section({
     children: React.ReactNode;
 }) {
     return (
-        <section className="flex w-full flex-col gap-2">
+        <section className="flex w-full flex-col gap-2 px-6">
             <h2 className="text-[20px] text-textPrimary">{heading}</h2>
             {children}
         </section>
     );
 }
 
+function Body({ children }: { children: string }) {
+    return (
+        <p className="text-[14px] leading-[20px] text-textSecondaryPage">
+            {renderInline(children)}
+        </p>
+    );
+}
+
+// A point as plain text (lead in black, body in grey), for sections whose
+// visuals don't exist yet.
 function Point({ point }: { point: CaseStudyPoint }) {
     return (
-        <p className="text-[14px] leading-relaxed text-textSecondarySurface">
+        <p className="text-[14px] leading-[20px] text-textSecondaryPage">
             <span className="text-textPrimary">{renderInline(point.lead)}</span>
             {point.body ? <> {renderInline(point.body)}</> : null}
         </p>
     );
 }
 
-// "What I did" / "Impact" — the only two sections whose points can carry a
-// visual (Figma 729:75733 desktop / 784:77819 mobile). Owns its own heading
-// rather than reusing Section, because the card grid sits on a 12px rhythm
-// while every other section stays on Section's 8px one.
+// "What I did" / "Impact": the only two sections whose points can carry a
+// visual.
 //
 // All-or-nothing: cards only when EVERY point has an asset. A half-converted
 // section (cards next to bare paragraphs) reads as broken, and the studies
-// whose assets don't exist yet should keep today's text list untouched — they
-// switch over on their own the moment their data file declares assets.
+// whose assets don't exist yet keep a plain text list. They switch to cards
+// on their own the moment their data file lists the assets.
 function PointsSection({
     heading,
     points,
@@ -188,70 +155,56 @@ function PointsSection({
 }) {
     const asCards = points.length > 0 && points.every((p) => p.asset);
 
+    if (!asCards) {
+        return (
+            <Section heading={heading}>
+                {points.map((point) => (
+                    <Point key={point.lead} point={point} />
+                ))}
+            </Section>
+        );
+    }
+
+    // Cards: the heading inset like the other sections, 16px, then the strip.
     return (
-        <section
-            className={`flex w-full flex-col ${asCards ? "gap-3" : "gap-2"}`}
-        >
-            <h2 className="text-[20px] text-textPrimary">{heading}</h2>
-            {asCards ? (
-                <div className="grid w-full grid-cols-1 gap-3 min-[600px]:grid-cols-2">
-                    {points.map((point, i) => (
-                        <PointCard
-                            key={point.lead}
-                            point={point}
-                            // An odd point count leaves the last card alone in
-                            // its row; it spans both columns instead of sitting
-                            // beside a gap.
-                            span={
-                                points.length % 2 === 1 &&
-                                i === points.length - 1
-                            }
-                        />
-                    ))}
-                </div>
-            ) : (
-                points.map((point) => <Point key={point.lead} point={point} />)
-            )}
+        <section className="flex w-full flex-col gap-4">
+            <h2 className="px-6 text-[20px] text-textPrimary">{heading}</h2>
+            <CardStrip label={heading}>
+                {points.map((point) => (
+                    <PointCard key={point.lead} point={point} />
+                ))}
+            </CardStrip>
         </section>
     );
 }
 
-// A point rendered as a card: the same lead/body copy at the top, its visual
-// full-bleed at the bottom. No radius, no border — just the grey fill, matching
-// the design and the rest of this codebase (there is not one rounded-* class in
-// src/).
+// A point as a card (Figma "card1"): 480×560, text at the top in a 24px-padded
+// block, the visual edge to edge along the bottom (480×400). card-surface
+// (globals.css) gives the white fill, the #eee edge, the smoothed 12px corners
+// and the clip, the same as the home cards.
 //
-// min-h (not a fixed h-[440px]): at the design's 362px card width the asset well
-// resolves to exactly 300px, leaving Figma's 140px text region. But this card
-// keeps the file's leading-relaxed instead of the design's tighter leading, so a
-// 5-line point needs ~114px rather than ~92px and pushes past 440px. Letting the
-// card grow beats clipping the copy; the grid stretches row-mates to match, so
-// two cards in a row still line up.
-function PointCard({ point, span }: { point: CaseStudyPoint; span: boolean }) {
+// Below 640px the card narrows to the screen minus 80px (so the next card
+// peeks in, showing the row scrolls), drops the fixed height, and its height
+// follows the text. The visual keeps Figma's 480:400 shape at every width.
+// snap-start + snap-always: each card stops on the column's left edge, and a
+// fast swipe still stops at the next card instead of flying past several.
+function PointCard({ point }: { point: CaseStudyPoint }) {
     return (
-        <div
-            className={`flex min-h-[440px] w-full flex-col justify-between bg-page ${
-                span ? "min-[600px]:col-span-2" : ""
-            }`}
-        >
-            <p className="p-6 text-[14px] leading-relaxed text-textSecondarySurface">
+        <div className="card-surface flex w-[min(480px,calc(100vw-80px))] shrink-0 snap-start snap-always flex-col justify-between min-[640px]:h-[560px]">
+            <p className="p-6 text-[14px] leading-[20px] text-textSecondarySurface">
                 <span className="text-textPrimary">
                     {renderInline(point.lead)}
                 </span>
                 {point.body ? <> {renderInline(point.body)}</> : null}
             </p>
 
-            {/* aspect-[1086/900] is the authored ratio of every csAsset, and it
-                happens to be the ratio of BOTH design wells (362x300 desktop,
-                370x306.63 mobile — 1.2067 either way). Locking it here means one
-                rule reproduces both breakpoints exactly, and the image only ever
-                scales to the card's width. Deliberately a plain <img>, not
-                next/image: the optimizer is a resampler we don't control, and
-                sharp is a devDependency so it isn't available at runtime anyway
-                (docs/svg-thumbnail-blur.md §9). Lazy because these sit far
-                below the fold in a scrolling overlay. */}
-            <div className="aspect-[1086/900] w-full overflow-hidden">
-                {/* eslint-disable-next-line @next/next/no-img-element -- see above: next/image is the resampler we're removing, and sharp isn't a runtime dep */}
+            {/* The current csAssets are 1086×900, close to the 480:400 slot,
+                so object-cover trims only a few pixels. Deliberately a plain
+                <img>, not next/image: the optimizer is a resampler we don't
+                control, and sharp is a devDependency so it isn't available at
+                runtime anyway. Lazy because these sit well below the fold. */}
+            <div className="aspect-[480/400] w-full">
+                {/* eslint-disable-next-line @next/next/no-img-element -- see above */}
                 <img
                     src={point.asset}
                     alt={point.assetAlt ?? ""}

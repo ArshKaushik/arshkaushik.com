@@ -94,6 +94,17 @@
     );
 }
 
+/* The hand cursor on everything clickable, in every browser. Chrome adds it
+   to links on its own; Safari leaves links on an arrow, and Tailwind v4 took
+   it off buttons everywhere. In the base layer, so a class on one element
+   (e.g. cursor-default) still wins. */
+@layer base {
+    a[href],
+    button:not(:disabled) {
+        cursor: pointer;
+    }
+}
+
 /* ===========================================================================
    Custom dashed hairlines — exact 10px dash / 10px gap
    ===========================================================================
@@ -227,10 +238,13 @@
    per Figma frame 475:53735 — verified: content-box = 680 - 0 = 680,
    margin = (680-600)/2 = 40, matching exactly). */
 @utility snap-gutter-r {
-    padding-right: 0px;
+    /* Named so children can read the gutter's width too: the case-study
+       card strip (CardStrip.tsx) adds it to reach the window's right edge. */
+    --gutter-r: 0px;
+    padding-right: var(--gutter-r);
 
     @media (min-width: 900px) {
-        padding-right: clamp(40px, calc(100vw - 800px), 200px);
+        --gutter-r: clamp(40px, calc(100vw - 800px), 200px);
     }
 }
 
@@ -267,12 +281,19 @@
    uses 600px too, for the same reason and to keep one consistent handoff
    point rather than a different floor per element. */
 @utility snap-center-x {
+    /* --column-left (the column's left margin) is named so children can
+       line things up with the space beside the column: CardStrip.tsx uses it
+       to reach back to the left edge. Written with 100cqw rather than 100%,
+       because a child reads the value in its own context, where 100% would
+       mean something else. 100cqw is PageColumn's wrapper (its @container),
+       the same width 100% means here. */
+    --column-left: 16px;
     width: calc(100% - 32px);
-    margin-left: 16px;
+    margin-left: var(--column-left);
 
     @media (min-width: 600px) {
+        --column-left: max(0px, round(calc((100cqw - 600px) / 2), 1px));
         width: 600px;
-        margin-left: max(0px, round(calc((100% - 600px) / 2), 1px));
     }
 }
 
