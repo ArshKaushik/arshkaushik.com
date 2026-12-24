@@ -188,6 +188,16 @@ export class DotEngine {
 
     // ── The trip ───────────────────────────────────────────────────────
 
+    // Safari: never leave an animation waiting out a `delay` on top of
+    // another animation of the SAME element. By the spec a waiting animation
+    // has no effect, so the one underneath shows (Chrome does this). Safari
+    // (first seen after the macOS 27.3 update, Dec 2026) instead drops the
+    // whole stack back to the element's resting style while one waits. For
+    // the dot that's opacity 0, so it vanished for the whole arc while the
+    // bounce waited above it. So the dot's steps are chained (each started
+    // when the one before ends, see after()), and the new link's knock +
+    // settle are one animation. The text animations below keep their delays:
+    // each text element has only one animation of the trip at a time.
     private startTrip(from: string, to: string) {
         const F = this.parts(from);
         const T = this.parts(to);
@@ -258,29 +268,24 @@ export class DotEngine {
 
         // New link: knocked right, grows to 14px if it wasn't already
         // (keyboard / back-forward), inked left → right, then settles back.
+        // Knock and settle are ONE animation with two segments (each keyframe
+        // carries the easing of the segment after it), not two stacked ones:
+        // see "Safari" above startTrip for why nothing may wait on top.
+        const knockEnd = ms(M.hitDuration) / (settleT + ms(M.settleDuration) - hitT);
         text(
             T.shift,
             [
+                { transform: "translateX(0px)", easing: ease(M.easeAppear) },
+                {
+                    transform: `translateX(${M.hitDistance}px)`,
+                    offset: knockEnd,
+                    easing: ease(M.easeImpact),
+                },
                 { transform: "translateX(0px)" },
-                { transform: `translateX(${M.hitDistance}px)` },
             ],
             {
                 delay: hitT,
-                duration: ms(M.hitDuration),
-                easing: ease(M.easeAppear),
-            },
-        );
-        text(
-            T.shift,
-            [
-                { transform: `translateX(${M.hitDistance}px)` },
-                { transform: "translateX(0px)" },
-            ],
-            {
-                delay: settleT,
-                duration: ms(M.settleDuration),
-                easing: ease(M.easeImpact),
-                fill: "forwards", // not "both": the knock owns the shift until now
+                duration: settleT + ms(M.settleDuration) - hitT,
             },
         );
         if (!tHovered) {
@@ -296,28 +301,35 @@ export class DotEngine {
             easing: ease(M.easeInk),
         });
 
-        // Dot: wake (instant if already awake from hover), arc, bounce back.
-        // fill "forwards" so each step takes over only when it starts.
-        this.animateDot([{ transform: this.at(rF.x, rF.y, 1), opacity: 1 }], {
-            duration: wakeT,
-            easing: ease(M.easeWake),
-        });
-        this.animateDot(this.arc(rF.x, rF.y, landX, rT.y), {
-            delay: departT,
-            duration: ms(M.travelDuration),
-            easing: ease(M.easeTravel),
-        });
-        this.animateDot(
-            [
-                { transform: this.at(landX, rT.y, 1), opacity: 1 },
-                { transform: this.at(rT.x, rT.y, 1), opacity: 1 },
-            ],
-            {
-                delay: hitT,
-                duration: ms(M.hitDuration),
-                easing: ease(M.easeAppear),
-            },
-        );
+        // Dot: wake (skipped if already awake from hover), arc, bounce back.
+        // Each step is started when the one before it ends (see "Safari"
+        // above startTrip), timed to that exact moment so it stays in step
+        // with the text. fill "forwards" holds each step's last frame until
+        // the next one takes over, so there's never a gap.
+        const travel = () =>
+            this.animateDot(this.arc(rF.x, rF.y, landX, rT.y), {
+                duration: ms(M.travelDuration),
+                easing: ease(M.easeTravel),
+            });
+        const bounce = () =>
+            this.animateDot(
+                [
+                    { transform: this.at(landX, rT.y, 1), opacity: 1 },
+                    { transform: this.at(rT.x, rT.y, 1), opacity: 1 },
+                ],
+                { duration: ms(M.hitDuration), easing: ease(M.easeAppear) },
+            );
+        const first = this.dotAwake
+            ? travel() // its first frame is the resting spot the dot is on
+            : this.after(
+                  this.animateDot(
+                      [{ transform: this.at(rF.x, rF.y, 1), opacity: 1 }],
+                      { duration: wakeT, easing: ease(M.easeWake) },
+                  ),
+                  id,
+                  travel,
+              );
+        const last = this.after(first, id, bounce);
 
         // Only now drop the previous trip's animations: the new ones are
         // already holding the screen, so there's no frame in between.
@@ -327,8 +339,14 @@ export class DotEngine {
         this.dotAwake = true;
         this.shown = to;
 
-        allFinished([...this.textAnims, ...this.dotAnims]).then((ok) => {
-            if (ok && !this.destroyed && id === this.runId) this.endTrip();
+        // The trip ends when the text and the dot's last step (the bounce,
+        // which only exists once the steps before it have played) are done.
+        Promise.all([
+            allFinished(this.textAnims),
+            last.then((a) => (a ? allFinished([a]) : false)),
+        ]).then(([textOk, dotOk]) => {
+            if (textOk && dotOk && !this.destroyed && id === this.runId)
+                this.endTrip();
         });
     }
 
@@ -398,8 +416,43 @@ export class DotEngine {
 
     private animateDot(kf: Keyframe[], o: KeyframeAnimationOptions) {
         const a = this.dot.animate(kf, { fill: "forwards", ...o });
+        // A step chained in after a second click sped the trip up plays at
+        // that speed too.
+        if (this.phase === "trip" && this.sped) {
+            a.playbackRate = 1 / M.queuedTripSpeed;
+        }
         this.dotAnims.push(a);
         return a;
+    }
+
+    // Starts the next dot step (make) when `prev` ends, with its start time
+    // set to the exact moment prev ended, not the frame the browser gets
+    // round to telling us. So the chain keeps the same timing as one
+    // scheduled timeline. Gives null if prev was cancelled or a newer trip
+    // took over meanwhile.
+    private after(
+        prev: Animation | Promise<Animation | null>,
+        id: number,
+        make: () => Animation,
+    ): Promise<Animation | null> {
+        return Promise.resolve(prev).then((p) =>
+            p
+                ? p.finished.then(
+                      () => {
+                          if (this.destroyed || id !== this.runId) return null;
+                          const start = p.startTime;
+                          const end = p.effect?.getComputedTiming().endTime;
+                          const next = make();
+                          if (start !== null && end !== undefined) {
+                              next.startTime =
+                                  Number(start) + Number(end) / p.playbackRate;
+                          }
+                          return next;
+                      },
+                      () => null,
+                  )
+                : null,
+        );
     }
 
     // The arc: x eases from the resting spot to the landing spot while

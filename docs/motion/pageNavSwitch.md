@@ -236,8 +236,15 @@ before the animation starts.
 - It animates only `transform`, `opacity` and `clip-path`, which run off the
   main thread. The motion stays smooth while Next.js is loading the new page
   at the same moment.
-- Each step is scheduled up front with a `delay`, so the whole sequence plays as
-  one timeline. Nothing waits on timers that could drift.
+- The text steps are scheduled up front with a `delay`, so the whole sequence
+  plays as one timeline. Nothing waits on timers that could drift.
+- The dot's steps are the exception: each one starts when the one before it
+  ends, timed to that exact moment so it keeps the same timeline. **Safari
+  rule:** never put an animation that's still waiting out its `delay` on top
+  of another animation of the same element. Chrome shows the one underneath,
+  as the spec says. Safari (from the macOS 27.3 update, Dec 2026) hides the
+  whole stack instead, which made the dot vanish during the arc. The same rule
+  is why the new link's knock and settle are one animation with two segments.
 
 **The hand-off between the two files** is the `data-*` attributes in the
 markup: `data-page-link`, `data-shift`, `data-scale`, `data-ink`. The engine
