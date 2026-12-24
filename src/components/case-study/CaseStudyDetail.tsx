@@ -210,6 +210,7 @@ function PointCard({ point }: { point: CaseStudyPoint }) {
                     alt={point.assetAlt ?? ""}
                     loading="lazy"
                     decoding="async"
+                    draggable={false}
                     className="block size-full object-cover"
                 />
             </div>

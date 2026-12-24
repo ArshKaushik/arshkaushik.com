@@ -35,6 +35,10 @@ export default function CaseStudyCard({
         // window, 820px at 1440.
         <Link
             href={`/work/${slug}`}
+            // The whole card is a link, and browsers let you drag links,
+            // which would carry the thumbnail along. Cmd/middle-click still
+            // open it in a new tab.
+            draggable={false}
             className="card-surface relative flex w-full flex-col items-start transition-opacity focus-visible:z-10 active:opacity-70 min-[900px]:w-[min(820px,calc(600px_+_round((100cqw_-_600px)/2,1px)))]"
         >
             <div className="flex w-full max-w-[600px] flex-col items-start gap-2 p-6">
@@ -55,6 +59,7 @@ export default function CaseStudyCard({
                         loading={isFirst ? "eager" : "lazy"}
                         fetchPriority={isFirst ? "high" : "auto"}
                         decoding="async"
+                        draggable={false}
                         className="block size-full"
                     />
                 )}

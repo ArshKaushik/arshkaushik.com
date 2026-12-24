@@ -26,6 +26,7 @@ export default function AboutIntro() {
                 alt=""
                 width={114}
                 height={40}
+                draggable={false}
                 className="block h-auto"
             />
         </section>

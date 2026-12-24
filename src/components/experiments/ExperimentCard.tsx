@@ -48,6 +48,7 @@ export default function ExperimentCard({
                         alt={experiment.alt}
                         loading="lazy"
                         decoding="async"
+                        draggable={false}
                         className="block size-full squircle-12 object-cover"
                     />
                 ))}

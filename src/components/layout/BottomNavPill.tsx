@@ -100,6 +100,7 @@ export default function BottomNavPill({
                     alt=""
                     width={20}
                     height={20}
+                    draggable={false}
                     className="block shrink-0"
                 />
                 {/* text-[16px] although invisible: iOS Safari zooms the page

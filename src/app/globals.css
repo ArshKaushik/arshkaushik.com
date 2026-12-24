@@ -103,6 +103,15 @@
     button:not(:disabled) {
         cursor: pointer;
     }
+
+    /* Images and videos can't be dragged out of the page with the mouse,
+       or selected. -webkit-user-drag covers Chrome, Edge and Safari; Firefox
+       ignores it, so each <img> also carries draggable={false}. */
+    img,
+    video {
+        -webkit-user-drag: none;
+        user-select: none;
+    }
 }
 
 /* ===========================================================================
