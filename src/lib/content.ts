@@ -62,7 +62,7 @@ export const heroTagline =
 // Two lines, as Figma breaks it; Hero puts a line break between them from
 // 600px up and lets phones wrap naturally.
 export const heroIntro = [
-    "From figuring out what to build and why to bringing it into production,",
+    "From figuring out what to build and why, to bringing it into production,",
     "I focus on simplicity, practicality, and craft.",
 ];
 
