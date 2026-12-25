@@ -1,5 +1,33 @@
 # Dashed Borders — Deep Dive
 
+> **Retired (Dec 2026).** The dashed hairlines are gone from the site, and the
+> `dashed` / `dash-*` utilities, the `--dash-h` / `--dash-v` gradients, the
+> `--dash-*` `@property` rules and the `--color-stroke` colour were removed from
+> `src/app/globals.css`. This doc stays as a record of how the system worked
+> and the two bugs it taught us (§5, §6).
+>
+> **What replaced it:**
+>
+> | Where | Before | Now |
+> |---|---|---|
+> | Page rails, hero box, stats, home cards | dashed lines | removed in the 2026 refresh; cards use `card-surface` |
+> | Bottom nav pill (below 900px) | `dashed dash-x dash-y` | `squircle-8 hairline-edge` |
+> | Back pill (case study, résumé) | `dashed dash-x dash-y` | `squircle-8 hairline-edge` |
+> | Skip-to-content link | `dashed dash-x dash-y` | `squircle-8 hairline-edge` (+ a padding fix: `focus:p-4`) |
+> | 404 card | `dashed dash-x dash-y` | `card-surface` |
+>
+> - **`card-surface`** — the case-study cards' look: white fill, a 1px `#eee`
+>   edge drawn as an inside outline (it takes no space), 12px smoothed corners.
+> - **`hairline-edge`** — that same 1px `#eee` inside edge on its own, for things
+>   that aren't cards. On keyboard focus it gives way to the browser's focus ring.
+> - **`squircle-8`** — 8px corners on the cards' smoothed curve.
+>
+> Why the swap is simpler: a solid hairline *can* be a plain outline, so none of
+> the gradient tiling, `@property` inheritance guards or zoom-level pixel
+> snapping below is needed any more.
+>
+> Everything below describes the system as it was.
+
 A complete walkthrough of how the dashed hairlines in this project work, line by
 line, plus the story of two subtle bugs that hid in this code: one about CSS
 variable **inheritance** (§5), one about `background-position` percentages

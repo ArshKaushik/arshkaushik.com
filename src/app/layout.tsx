@@ -80,10 +80,13 @@ export default function RootLayout({
                     first Tab press offers keyboard users a jump past the
                     sidebar's five stops straight to the content (#content =
                     HomeContent's <main>). sr-only keeps it invisible until
-                    focused; the pill styling only ever paints in that state. */}
+                    focused; the pill styling only ever paints in that state.
+                    Edge and corners: hairline-edge + squircle-8, as the pills.
+                    focus:p-4, not p-4: focus:not-sr-only resets padding to 0
+                    and would override a plain p-4. */}
                 <a
                     href="#content"
-                    className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-100 dashed dash-x dash-y bg-surface p-4 text-[14px] text-textPrimary shadow-[0px_0px_16px_3px_rgba(17,17,17,0.06)]"
+                    className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-100 squircle-8 hairline-edge bg-surface focus:p-4 text-[14px] text-textPrimary shadow-[0px_0px_16px_3px_rgba(17,17,17,0.06)]"
                 >
                     Skip to content
                 </a>
