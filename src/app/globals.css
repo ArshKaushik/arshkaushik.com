@@ -10,6 +10,10 @@
     --color-overlay: #111111; /* case-study overlay backdrop — used at /12 opacity */
     --color-border: #eeeeee; /* card edge (Figma "border"), see card-surface */
 
+    /* The desktop sidebar's width. Also read by CardStrip.tsx (cards reach
+       under the sidebar) and snap-gutter-r (the right gutter mirrors it). */
+    --sidebar-w: 200px;
+
     --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
     --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
 
@@ -253,7 +257,7 @@
     padding-right: var(--gutter-r);
 
     @media (min-width: 900px) {
-        --gutter-r: clamp(40px, calc(100vw - 800px), 200px);
+        --gutter-r: clamp(40px, calc(100vw - var(--sidebar-w) - 600px), var(--sidebar-w));
     }
 }
 

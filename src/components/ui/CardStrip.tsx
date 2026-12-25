@@ -9,6 +9,11 @@
 //   • right: as wide as PageColumn's wrapper (100cqw) plus its right gutter
 //     (--gutter-r), so it reaches the window's right edge.
 // Both values come from the column utilities in globals.css.
+// From 900px, where the sidebar shows, the left side reaches another 200px
+// (the sidebar's width, --sidebar-w in globals.css) to the window's left edge, so
+// cards slide under the sidebar's gradient and blur instead of being cut off
+// at its edge. The left padding and snap line grow by the same amount, so the
+// cards still rest on the column's left edge.
 //
 // The left padding is that same margin, so the first card starts on the
 // column's left edge, like Figma. The right padding mirrors it: the column's
@@ -37,7 +42,7 @@ export default function CardStrip({
             tabIndex={0}
             role="region"
             aria-label={label}
-            className="-ml-(--column-left) flex w-[calc(100cqw+var(--gutter-r))] max-w-none snap-x snap-mandatory scroll-pl-(--column-left) items-stretch gap-4 overflow-x-auto pl-(--column-left) pr-[calc(var(--column-left)+var(--gutter-r))] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="-ml-(--column-left) flex w-[calc(100cqw+var(--gutter-r))] max-w-none snap-x snap-mandatory scroll-pl-(--column-left) items-stretch gap-4 overflow-x-auto pl-(--column-left) pr-[calc(var(--column-left)+var(--gutter-r))] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden min-[900px]:-ml-[calc(var(--column-left)+var(--sidebar-w))] min-[900px]:w-[calc(100cqw+var(--gutter-r)+var(--sidebar-w))] min-[900px]:scroll-pl-[calc(var(--column-left)+var(--sidebar-w))] min-[900px]:pl-[calc(var(--column-left)+var(--sidebar-w))]"
         >
             {children}
         </div>

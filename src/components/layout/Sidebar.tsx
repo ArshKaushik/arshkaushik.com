@@ -8,6 +8,7 @@ import { currentPageHref } from "@/lib/nav";
 import NavLink from "@/components/ui/NavLink";
 import BottomNavPill from "./BottomNavPill";
 import PageNav from "./PageNav";
+import SidebarFade from "@/components/effects/sidebarFade/sidebarFade";
 
 export default function Sidebar() {
     const pathname = usePathname();
@@ -51,7 +52,10 @@ export default function Sidebar() {
             <BottomNavPill hideBottomPill={isOverlayRoute} />
 
             {/* 900px and up: the sticky sidebar column. */}
-            <aside className="sticky top-0 z-40 hidden h-screen w-[200px] shrink-0 flex-col items-start justify-between gap-6 bg-page px-10 py-10 min-[900px]:flex">
+            <aside className="sticky top-0 z-40 hidden h-screen w-(--sidebar-w) shrink-0 flex-col items-start justify-between gap-6 px-10 py-10 min-[900px]:flex">
+                {/* Grey fill + blur that fade out to the right, so case-study
+                    cards fade under the sidebar (effects/sidebarFade). */}
+                <SidebarFade />
                 <Link
                     href="/"
                     className="flex flex-col items-start gap-2 whitespace-nowrap"
