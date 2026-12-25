@@ -428,3 +428,11 @@
         }
     }
 }
+
+/* Case-study body text: 14px on a 20px line, at every width. Used for the
+   details list, the intro, section paragraphs and the point card
+   descriptions (CaseStudyDetail.tsx). Change the line height here. */
+@utility case-study-body {
+    font-size: 14px;
+    line-height: 20px;
+}

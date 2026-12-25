@@ -65,11 +65,13 @@ export default function CaseStudyDetail({ study }: { study: CaseStudy }) {
 
                 {/* A <dl> description list rather than divs: <dt> is the term
                     (Role, Team, Timeline) and <dd> its value, so screen readers
-                    hear each value as belonging to its label. */}
-                <dl className="flex w-full flex-col gap-4 px-6 text-[14px] leading-[20px]">
+                    hear each value as belonging to its label. Below 600px each
+                    label sits above its value (8px apart); from 600px they sit
+                    side by side. */}
+                <dl className="flex w-full flex-col gap-4 px-6 case-study-body">
                     {study.meta.map((row) => (
-                        <div key={row.label} className="flex w-full gap-3">
-                            <dt className="w-[100px] shrink-0 text-textPrimary">
+                        <div key={row.label} className="flex w-full flex-col gap-2 min-[600px]:flex-row min-[600px]:gap-3">
+                            <dt className="shrink-0 text-textPrimary min-[600px]:w-[100px]">
                                 {renderInline(row.label)}
                             </dt>
                             <dd className="min-w-0 flex-1 text-textSecondaryPage">
@@ -81,7 +83,7 @@ export default function CaseStudyDetail({ study }: { study: CaseStudy }) {
             </div>
 
             {/* Company / context paragraph (same across studies). */}
-            <p className="w-full px-6 text-[14px] leading-[20px] text-textSecondaryPage">
+            <p className="w-full px-6 case-study-body text-textSecondaryPage">
                 {renderInline(study.context)}
             </p>
 
@@ -122,7 +124,7 @@ function Section({
 
 function Body({ children }: { children: string }) {
     return (
-        <p className="text-[14px] leading-[20px] text-textSecondaryPage">
+        <p className="case-study-body text-textSecondaryPage">
             {renderInline(children)}
         </p>
     );
@@ -132,7 +134,7 @@ function Body({ children }: { children: string }) {
 // visuals don't exist yet.
 function Point({ point }: { point: CaseStudyPoint }) {
     return (
-        <p className="text-[14px] leading-[20px] text-textSecondaryPage">
+        <p className="case-study-body text-textSecondaryPage">
             <span className="text-textPrimary">{renderInline(point.lead)}</span>
             {point.body ? <> {renderInline(point.body)}</> : null}
         </p>
@@ -191,7 +193,7 @@ function PointsSection({
 function PointCard({ point }: { point: CaseStudyPoint }) {
     return (
         <div className="card-surface flex w-[min(480px,calc(100vw-80px))] shrink-0 snap-start snap-always flex-col justify-between min-[640px]:h-[560px]">
-            <p className="p-6 text-[14px] leading-[20px] text-textSecondarySurface">
+            <p className="p-6 case-study-body text-textSecondarySurface">
                 <span className="text-textPrimary">
                     {renderInline(point.lead)}
                 </span>
