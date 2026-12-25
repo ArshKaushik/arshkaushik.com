@@ -436,3 +436,18 @@
     font-size: 14px;
     line-height: 20px;
 }
+
+/* The cards' 1px #eee inside edge for things that aren't cards (the bottom
+   nav pill and the Back pill), the same as card-surface draws: an outline
+   pulled 1px inside, so it takes no space. On keyboard focus it gives way to
+   the browser's own focus ring, as card-surface does. (card-surface writes
+   these out itself: a @utility can't @apply another one.) */
+@utility hairline-edge {
+    outline: 1px solid var(--color-border);
+    outline-offset: -1px;
+
+    &:focus-visible {
+        outline: auto;
+        outline-offset: 0;
+    }
+}

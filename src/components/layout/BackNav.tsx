@@ -4,7 +4,7 @@ import Link from "next/link";
 import { navLinkClassName } from "@/components/ui/NavLink";
 
 // Below 900px, a case study page or the résumé replaces Sidebar's bottom pill
-// with this "Back" pill (Figma node 492:64765) — same dashed/shadow/positioning
+// with this "Back" pill (Figma node 492:64765) — same edge/corners/shadow/positioning
 // treatment, just centered on one item instead of spread between identity + 4
 // links. `min-[900px]:hidden` because at >=900px the sidebar is back (and the
 // résumé is an inset overlay), so no pill is needed.
@@ -26,7 +26,7 @@ type Props = (
 };
 
 export default function BackNav({ open, ...props }: Props) {
-    const pillClassName = `fixed bottom-5 left-1/2 z-50 flex w-[120px] -translate-x-1/2 items-center justify-center gap-2.5 dashed dash-x dash-y bg-surface p-6 shadow-[0px_0px_16px_4px_rgba(17,17,17,0.08)] min-[900px]:hidden ${
+    const pillClassName = `fixed bottom-5 left-1/2 z-50 flex w-[120px] -translate-x-1/2 items-center justify-center gap-2.5 squircle-8 hairline-edge bg-surface p-6 shadow-[0px_0px_16px_4px_rgba(17,17,17,0.08)] min-[900px]:hidden ${
         open === undefined
             ? ""
             : `transition-transform duration-[520ms] ease-spring-gentle motion-reduce:transition-none ${
