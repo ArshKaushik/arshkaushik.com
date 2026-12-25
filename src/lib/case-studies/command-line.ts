@@ -34,36 +34,44 @@ export const commandLine: CaseStudy = {
         {
             lead: "Combined two separate efforts",
             body: "version management (Data Integration) and an agent health dashboard (Data Configuration) — into one coherent control surface.",
+            asset: "/csAssets/commandLine/whatIDid/combined-two-separate-efforts.webp",
         },
         {
             lead: "Designed the version-management experience",
             body: "upgrades, rollbacks, and a clear view of dependencies and downstream impact that the CLI kept hidden.",
+            asset: "/csAssets/commandLine/whatIDid/version-management-experience.webp",
         },
         {
             lead: "Designed and developed the health dashboard",
             body: "agentically, in code — so stewards get status, history, and instant outage alerts at a glance instead of querying for them.",
+            asset: "/csAssets/commandLine/whatIDid/health-dashboard.webp",
         },
         {
             lead: "Climbed into the back end with the engineers",
             body: "to learn how versioning actually works — affected files, dependencies, failure modes — so the UI reflected real system behavior, not a designer's guess.",
+            asset: "/csAssets/commandLine/whatIDid/climb-into-back-end.webp",
         },
         {
             lead: "Pushed for new interaction patterns",
             body: "over the familiar table layout, making the case to PM and engineering for why they served users better.",
+            asset: "/csAssets/commandLine/whatIDid/new-interaction-patterns.webp",
         },
     ],
     impact: [
         {
             lead: "80% fewer task errors in internal testing",
             body: "validated with support engineers and fresh-eyes back-end engineers. (Production rollout was paused by a company-wide stack migration.)",
+            asset: "/csAssets/commandLine/impact/fewer-task-errors.webp",
         },
         {
             lead: "Dependency impact that took a chain of CLI commands to uncover became visible at a glance.",
             body: "",
+            asset: "/csAssets/commandLine/impact/dependency-impact.webp",
         },
         {
             lead: "Customers, shown the work via support engineers, expected a large cut",
             body: "in the time spent managing and monitoring agents.",
+            asset: "/csAssets/commandLine/impact/large-cut-in-time-spent.webp",
         },
     ],
     hardestCall:

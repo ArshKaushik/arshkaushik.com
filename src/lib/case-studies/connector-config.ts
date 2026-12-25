@@ -34,40 +34,49 @@ export const connectorConfig: CaseStudy = {
         {
             lead: "Ran the flow's first-ever user research.",
             body: "Scoped it, wrote the guide, recruited, and interviewed six support engineers chosen because they didn't know the flow — so the gaps would surface without veteran bias.",
+            asset: "/csAssets/connectorConfig/whatIDid/first-user-research.webp",
         },
         {
             lead: "Synthesized and aligned.",
             body: "Analyzed in FigJam (and tested Copilot as an analysis aid), then walked design, product, and engineering through the findings to agree on what to build.",
+            asset: "/csAssets/connectorConfig/whatIDid/synthesized-and-aligned.webp",
         },
         {
             lead: "Designed three features as one flow.",
             body: "Translated the findings into three feature tickets and designed them in parallel as a single coherent experience, not three patches.",
+            asset: "/csAssets/connectorConfig/whatIDid/three-features-one-flow.webp",
         },
         {
             lead: "Brought control in-house.",
             body: "Gave users command over their own data assets inside the flow — catalog rules, dataset selection for profiling and scoring, scheduling options, and an end-of-flow summary — instead of forcing a detour to a separate product to get them.",
+            asset: "/csAssets/connectorConfig/whatIDid/brought-control-inhouse.webp",
         },
         {
             lead: "Held the scope line.",
             body: "Kept it a connector-configuration flow — not a launchpad into other suite products — while reconciling overlapping, already-shipped work from the Data Quality team.",
+            asset: "/csAssets/connectorConfig/whatIDid/held-scope-line.webp",
         },
         {
             lead: "Made the case for UX analytics.",
             body: "Used the research to convince product and engineering to stand up proper UX measurement — heatmaps, funnels, event tracking — so future problems could surface in data before they needed a full research cycle.",
+            asset: "/csAssets/connectorConfig/whatIDid/ux-analytics-proposal.webp",
         },
     ],
     impact: [
         {
             lead: "50% drop in support tickets",
             body: "about understanding the flow — validated with fresh-eyes internal testing before launch.",
+            asset: "/csAssets/connectorConfig/impact/support-tickets.webp",
         },
         {
             lead: "The flow became self-service",
             body: "users could configure a source, including catalog, profiling, and scheduling controls that used to require a separate product, without hand-holding.",
+            asset: "/csAssets/connectorConfig/impact/self-service.webp",
         },
         {
             lead: "Set the first research baseline",
             body: "for a flow only ever designed on assumption — and got UX analytics onto the roadmap, so future problems surface in data first.",
+            asset: "/csAssets/connectorConfig/impact/research-baseline-and-analytics.webp",
         },
     ],
     hardestCall:

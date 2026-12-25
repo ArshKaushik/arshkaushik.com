@@ -17,7 +17,7 @@ const allLinks = [...pageNavLinks, ...navLinks];
 export default function BottomNavPill({
     hideBottomPill = false,
 }: {
-    // True on a case-study route: CaseStudyOverlay's own BackNav pill takes
+    // True on a case-study page or the résumé: their own BackNav pill takes
     // this exact spot (see Sidebar.tsx).
     hideBottomPill?: boolean;
 }) {
@@ -57,7 +57,10 @@ export default function BottomNavPill({
             // max-[368px]: narrower than 368px, the designed 36px side margins
             // and 20px padding can't fit "Selected work" + the icon, so both
             // tighten to 16px (Figma's 402px frame is unaffected).
-            className={`fixed bottom-5 left-1/2 z-40 flex w-[calc(100%-72px)] max-w-[520px] -translate-x-1/2 max-[368px]:w-[calc(100%-32px)] items-center dashed dash-x dash-y bg-surface shadow-[0px_0px_16px_4px_rgba(17,17,17,0.08)] slide-in-bottom-pill min-[900px]:hidden ${
+            // Edge: the same 1px #eee inside edge as the case-study cards
+            // (hairline-edge, globals.css), drawn as an outline so it takes no space, with
+            // 8px corners on the cards' smoothed curve (squircle-8).
+            className={`fixed bottom-5 left-1/2 z-40 flex w-[calc(100%-72px)] max-w-[520px] -translate-x-1/2 max-[368px]:w-[calc(100%-32px)] items-center squircle-8 hairline-edge bg-surface shadow-[0px_0px_16px_4px_rgba(17,17,17,0.08)] slide-in-bottom-pill min-[900px]:hidden ${
                 hideBottomPill ? "!hidden" : ""
             }`}
         >
@@ -100,6 +103,7 @@ export default function BottomNavPill({
                     alt=""
                     width={20}
                     height={20}
+                    draggable={false}
                     className="block shrink-0"
                 />
                 {/* text-[16px] although invisible: iOS Safari zooms the page

@@ -6,7 +6,9 @@ export default function NotFound() {
     return (
         <div className="flex w-full min-w-0 items-start snap-gutter-r">
             <main className="flex min-h-screen w-full flex-col items-center justify-center p-6">
-                <div className="flex flex-col items-center gap-4 dashed dash-x dash-y bg-surface px-12 py-10 text-center">
+                {/* card-surface (globals.css): the same white card, #eee edge
+                    and 12px smoothed corners as the case-study cards. */}
+                <div className="card-surface flex flex-col items-center gap-4 px-12 py-10 text-center">
                     <h1 className="font-serif text-[40px] font-normal text-textPrimary">
                         404
                     </h1>

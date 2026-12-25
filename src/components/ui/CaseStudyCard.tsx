@@ -14,20 +14,43 @@ export default function CaseStudyCard({
     isFirst?: boolean;
 }) {
     return (
-        // scroll={false}: on a soft navigation Next.js scrolls the new
-        // content into view. The case study opens as a `position: fixed`
-        // overlay, which Next skips, so it scrolled the next element in
-        // the page instead — its hidden route announcer at the very bottom —
-        // dragging the home page behind the overlay to its end (and back up
-        // on close). The overlay needs no scrolling, so turn it off here.
+        // Figma 1540:144093. A rounded white panel with no padding of its
+        // own: title + description in a 24px-padded header, then the
+        // thumbnail edge to edge underneath. The thumbnails are exported from
+        // Figma at the card's shape (820:473, at 4x) with their white fill
+        // baked in, no rounding or border of their own, so the image just
+        // fills the width at that ratio. That makes the card 127 + 473 = 600px tall at 820,
+        // and a little shorter as the card narrows, never cropping the image.
+        //
+        // card-surface (globals.css) is the white fill, the #eee edge drawn as
+        // an inside outline (no space taken, so the image runs under it at the
+        // full 820px), the smoothed 12px corners and the clip.
+        //
+        // Width from 900px up: the card starts at the column's left edge and
+        // reaches into the right margin, as far as the column's own left
+        // margin (so it never crosses the phantom gutter), capped at 820px.
+        // 100cqw is the space the column is centered in (PageColumn's
+        // @container); (100cqw - 600px) / 2 is the column's left margin,
+        // rounded the same way snap-center-x rounds it. 600px at a 900–1000px
+        // window, 820px at 1440.
         <Link
             href={`/work/${slug}`}
-            scroll={false}
-            className={`group flex h-auto w-full flex-col items-start gap-6 dashed dash-b bg-surface p-6 transition-opacity focus-visible:relative focus-visible:z-10 active:opacity-70 min-[600px]:h-[441px] ${
-                isFirst ? "dash-t" : ""
-            }`}
+            // The whole card is a link, and browsers let you drag links,
+            // which would carry the thumbnail along. Cmd/middle-click still
+            // open it in a new tab.
+            draggable={false}
+            className="card-surface relative flex w-full flex-col items-start focus-visible:z-10 min-[900px]:w-[min(820px,calc(600px_+_round((100cqw_-_600px)/2,1px)))]"
         >
-            <div className="relative h-[296px] w-full overflow-hidden bg-surface">
+            <div className="flex w-full max-w-[600px] flex-col items-start gap-2 p-6">
+                <h3 className="w-full font-serif text-[24px] leading-[31px] text-textPrimary">
+                    {title}
+                </h3>
+                <p className="w-full text-[14px] leading-[20px] text-textSecondarySurface">
+                    {description}
+                </p>
+            </div>
+
+            <div className="aspect-[820/473] w-full">
                 {thumbnail && (
                     // eslint-disable-next-line @next/next/no-img-element -- next/image is the resampler I removed; sharp is a devDependency so it isn't available at runtime anyway
                     <img
@@ -36,19 +59,10 @@ export default function CaseStudyCard({
                         loading={isFirst ? "eager" : "lazy"}
                         fetchPriority={isFirst ? "high" : "auto"}
                         decoding="async"
-                        className="block size-full object-cover object-left"
+                        draggable={false}
+                        className="block size-full"
                     />
                 )}
-            </div>
-
-            <div className="relative flex w-full flex-col items-start gap-2 min-[600px]:h-[73px] min-[600px]:justify-end">
-                <p className="order-last w-full font-sans text-[14px] text-textSecondarySurface opacity-100 transition duration-[520ms] ease-spring-gentle motion-reduce:transition-none min-[600px]:absolute min-[600px]:bottom-0 min-[600px]:left-0 min-[600px]:order-none min-[900px]:opacity-0 min-[900px]:group-hover:opacity-100 min-[900px]:group-focus-visible:opacity-100">
-                    {description}
-                </p>
-
-                <h3 className="order-first w-full font-serif text-[24px] text-textPrimary transition duration-[520ms] ease-spring-gentle motion-reduce:transition-none min-[600px]:order-none min-[600px]:-translate-y-[50px] min-[900px]:translate-y-0 min-[900px]:group-hover:-translate-y-[50px] min-[900px]:group-focus-visible:-translate-y-[50px]">
-                    {title}
-                </h3>
             </div>
         </Link>
     );

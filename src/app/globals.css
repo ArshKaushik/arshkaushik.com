@@ -6,8 +6,12 @@
     --color-textPrimary: #000000;
     --color-textSecondaryPage: #6f6f6f;
     --color-textSecondarySurface: #767676;
-    --color-stroke: #d8d8d8;
     --color-overlay: #111111; /* case-study overlay backdrop — used at /12 opacity */
+    --color-border: #eeeeee; /* card edge (Figma "border"), see card-surface */
+
+    /* The desktop sidebar's width. Also read by CardStrip.tsx (cards reach
+       under the sidebar) and snap-gutter-r (the right gutter mirrors it). */
+    --sidebar-w: 200px;
 
     --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
     --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
@@ -93,129 +97,38 @@
     );
 }
 
-/* ===========================================================================
-   Custom dashed hairlines — exact 10px dash / 10px gap
-   ===========================================================================
-   WHY THIS EXISTS
-   Tailwind's `border-dashed` compiles to CSS `border-style: dashed`. With a real
-   CSS border, the BROWSER decides how long each dash and gap is — there is no
-   CSS property to set them. So we cannot get the design's exact 10px/10px rhythm
-   from a border at all.
+/* The hand cursor on everything clickable, in every browser. Chrome adds it
+   to links on its own; Safari leaves links on an arrow, and Tailwind v4 took
+   it off buttons everywhere. In the base layer, so a class on one element
+   (e.g. cursor-default) still wins. */
+@layer base {
+    a[href],
+    button:not(:disabled) {
+        cursor: pointer;
+    }
 
-   THE TRICK
-   Instead of a border, we PAINT the line as a background image and TILE it.
-   One tile is a 20px gradient — solid stroke for the first half, transparent
-   for the second — which reads as a 10px dash + 10px gap:
-
-     linear-gradient(to right, <color> 50%, transparent 50%)   ← one 20px tile
-
-   `background-size: 20px 1px` sizes that tile (20px long, 1px thick) and
-   `background-repeat: repeat-x` tiles it along the edge. Tiling a small fixed
-   tile rasterizes crisply on the GPU — a gradient stretched across the whole
-   edge can blur the gaps in some browsers. `to bottom` + `1px 20px` + `repeat-y`
-   makes a vertical line for the left/right edges.
-   =========================================================================== */
-
-/* CRITICAL: register the per-edge variables as NON-inheriting. CSS custom
-   properties inherit by default, so `main`'s `dash-x` (which sets --dash-l /
-   --dash-r) would otherwise leak those values into EVERY descendant that uses
-   `dashed` — making the stats row, stat cells, tagline and cards draw spurious,
-   doubled left/right (and top/bottom) lines. `inherits: false` scopes each edge
-   to the element that actually sets it, so `var(--dash-*, none)` correctly falls
-   back to `none` on everyone else. (--dash-h / --dash-v below stay inheriting —
-   they're the shared tile definitions, meant to be read everywhere.) */
-@property --dash-t {
-    syntax: "*";
-    inherits: false;
+    /* Images and videos can't be dragged out of the page with the mouse,
+       or selected. -webkit-user-drag covers Chrome, Edge and Safari; Firefox
+       ignores it, so each <img> also carries draggable={false}. */
+    img,
+    video {
+        -webkit-user-drag: none;
+        user-select: none;
+    }
 }
-@property --dash-b {
-    syntax: "*";
-    inherits: false;
-}
-@property --dash-l {
-    syntax: "*";
-    inherits: false;
-}
-@property --dash-r {
-    syntax: "*";
-    inherits: false;
-}
-
-:root {
-    --dash-h: linear-gradient(
-        to right,
-        var(--color-stroke) 50%,
-        transparent 50%
-    );
-    --dash-v: linear-gradient(
-        to bottom,
-        var(--color-stroke) 50%,
-        transparent 50%
-    );
-}
-
-/* The base utility: add `dashed` to switch the effect ON, then add edge markers
-   (below) to choose WHICH edges get a line.
-
-   It declares four stacked background layers — one per edge. Each layer's image
-   comes from a CSS variable the markers set (`--dash-t` = top, `-b` = bottom,
-   `-l` = left, `-r` = right). If a marker isn't applied, the variable falls back
-   to `none`, so that edge simply draws nothing. The four lists below line up by
-   position — layer 1 = top, 2 = bottom, 3 = left, 4 = right:
-     • background-size sizes each TILE: 20px×1px for the horizontal edges (a 20px
-       dash+gap tile, 1px thick) and 1px×20px for the vertical edges
-     • background-position parks each line on its edge
-     • background-repeat tiles the 20px tile ALONG the edge: repeat-x for the
-       horizontal top/bottom lines, repeat-y for the vertical left/right lines.
-   Note: this is a background, so it coexists with `bg-surface`/`bg-page` (which
-   set background-COLOR) — the dashes paint on top, gaps reveal the color behind. */
-@utility dashed {
-    background-image:
-        var(--dash-t, none), var(--dash-b, none), var(--dash-l, none),
-        var(--dash-r, none);
-    background-position: top, bottom, left, right;
-    background-size:
-        20px 1px,
-        20px 1px,
-        1px 20px,
-        1px 20px;
-    background-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
-}
-
-@utility dash-t {
-    --dash-t: var(--dash-h);
-} /* top */
-@utility dash-b {
-    --dash-b: var(--dash-h);
-} /* bottom */
-@utility dash-l {
-    --dash-l: var(--dash-v);
-} /* left */
-@utility dash-r {
-    --dash-r: var(--dash-v);
-} /* right */
-@utility dash-x {
-    --dash-l: var(--dash-v);
-    --dash-r: var(--dash-v);
-} /* left + right */
-@utility dash-y {
-    --dash-t: var(--dash-h);
-    --dash-b: var(--dash-h);
-} /* top + bottom */
 
 /* ---------------------------------------------------------------------------
    Responsive gutter + pixel-snapped centering for the 600px content column
    ---------------------------------------------------------------------------
-   Two Figma reference frames define this: the original desktop frame (1440px
-   viewport) shows the column with a 160px gap after the sidebar; a 900px-
-   viewport frame shows the SAME 260px sidebar and 600px column, but flush
-   against the sidebar (0px gap), with 40px left unclaimed on the right.
+   The desktop frame (1440px viewport, Figma 1519:113971) has a 200px sidebar
+   and the 600px column centered in the rest, with a 200px phantom gutter on
+   the right mirroring the sidebar (so the column sits 220px after it).
 
    `snap-gutter-r` mirrors the sidebar's width as a phantom right gutter so
    `snap-center-x` below can center the column as if flanked by two rails.
-   860 = sidebar(260) + column(600) — the viewport width at which the gutter
-   alone would hit 0. The gutter is clamped between the two Figma data points:
-   40px at a 900px viewport, 260px (unchanged) at 1120px and up. Below 1120,
+   800 = sidebar(200) + column(600) — the viewport width at which the gutter
+   alone would hit 0. The gutter is clamped between 40px (floor) and 200px
+   (the sidebar width, reached at 1000px and up). Below 1000,
    the centering formula below always resolves to a flush 0px margin (proven
    algebraically), so the transition is perfectly smooth with no breakpoint
    needed — only this one utility's value moves.
@@ -227,10 +140,13 @@
    per Figma frame 475:53735 — verified: content-box = 680 - 0 = 680,
    margin = (680-600)/2 = 40, matching exactly). */
 @utility snap-gutter-r {
-    padding-right: 0px;
+    /* Named so children can read the gutter's width too: the case-study
+       card strip (CardStrip.tsx) adds it to reach the window's right edge. */
+    --gutter-r: 0px;
+    padding-right: var(--gutter-r);
 
     @media (min-width: 900px) {
-        padding-right: clamp(40px, calc(100vw - 860px), 260px);
+        --gutter-r: clamp(40px, calc(100vw - var(--sidebar-w) - 600px), var(--sidebar-w));
     }
 }
 
@@ -267,12 +183,93 @@
    uses 600px too, for the same reason and to keep one consistent handoff
    point rather than a different floor per element. */
 @utility snap-center-x {
+    /* --column-left (the column's left margin) is named so children can
+       line things up with the space beside the column: CardStrip.tsx uses it
+       to reach back to the left edge. Written with 100cqw rather than 100%,
+       because a child reads the value in its own context, where 100% would
+       mean something else. 100cqw is PageColumn's wrapper (its @container),
+       the same width 100% means here. */
+    --column-left: 16px;
     width: calc(100% - 32px);
-    margin-left: 16px;
+    margin-left: var(--column-left);
 
     @media (min-width: 600px) {
+        --column-left: max(0px, round(calc((100cqw - 600px) / 2), 1px));
         width: 600px;
-        margin-left: max(0px, round(calc((100% - 600px) / 2), 1px));
+    }
+}
+
+/* ---------------------------------------------------------------------------
+   Smoothed ("squircle") corners: `squircle-12`, `squircle-8`
+   ---------------------------------------------------------------------------
+   Figma gives the home case-study cards (12px) and their thumbnails (8px)
+   60% corner smoothing. CSS has no Figma-smoothing switch, but
+   `corner-shape: superellipse(k)` bends a border-radius into the same family
+   of curve. Figma's smoothing also stretches the curve further along each
+   edge than the radius itself, so the radius is scaled up a little to match.
+
+   --squircle-k (higher = flatter sides, squarer corner) and --squircle-scale
+   (how far the curve reaches) were fitted, not eyeballed: Figma's own 60%
+   smoothing path (the figma-squircle formula) was rasterized at 4x next to
+   every k 1.0–2.6 / scale 1.0–2.0 pair, and 1.4 / 1.25 was the closest for
+   both the 12px and the 8px corner (about half the error of a plain radius).
+
+   Browsers without corner-shape (Safari, Firefox as of late 2026) skip the
+   @supports block and draw a plain border-radius of the given size. The
+   border and overflow clipping follow whichever shape is drawn.
+
+   The two fitted values live on :root so card-surface (below) uses the same
+   curve. (card-surface can't @apply squircle-12: Next's CSS build silently
+   drops a custom utility that @applies another one.) */
+:root {
+    --squircle-k: 1.4;
+    --squircle-scale: 1.25;
+}
+
+@utility squircle-* {
+    border-radius: calc(--value(integer) * 1px);
+
+    @supports (corner-shape: superellipse(2)) {
+        border-radius: calc(--value(integer) * 1px * var(--squircle-scale));
+        corner-shape: superellipse(var(--squircle-k));
+    }
+}
+
+/* ---------------------------------------------------------------------------
+   Card surface: `card-surface`
+   ---------------------------------------------------------------------------
+   The look of a card-like block (Figma: the home case-study cards): white
+   fill, 1px #eee edge, 12px smoothed corners (the same fitted curve as
+   squircle-12), content clipped to the shape.
+
+   The edge is an outline, not a border. A border takes space (the content
+   would sit 1px further in than in Figma); an outline never does.
+   outline-offset: -1px pulls it 1px inside the edge, the same as Figma's
+   inside stroke, and outlines paint on top of the content, so it runs over
+   an edge-to-edge image the way Figma's stroke does. It follows the smoothed
+   corners like the clip does.
+
+   Focus: browsers draw the keyboard focus ring with outline too, and this
+   outline would replace it (a keyboard user would only see the faint edge).
+   So on :focus-visible the outline switches to the browser's own ring
+   (outline-style: auto) for as long as the card has keyboard focus. Sizes
+   never change either way; outlines take no space.
+   --------------------------------------------------------------------------- */
+@utility card-surface {
+    border-radius: 12px;
+    overflow: hidden;
+    background-color: var(--color-surface);
+    outline: 1px solid var(--color-border);
+    outline-offset: -1px;
+
+    &:focus-visible {
+        outline: auto;
+        outline-offset: 0;
+    }
+
+    @supports (corner-shape: superellipse(2)) {
+        border-radius: calc(12px * var(--squircle-scale));
+        corner-shape: superellipse(var(--squircle-k));
     }
 }
 
@@ -318,5 +315,28 @@
         @media (prefers-reduced-motion: reduce) {
             animation: none;
         }
+    }
+}
+
+/* Case-study body text: 14px on a 20px line, at every width. Used for the
+   details list, the intro, section paragraphs and the point card
+   descriptions (CaseStudyDetail.tsx). Change the line height here. */
+@utility case-study-body {
+    font-size: 14px;
+    line-height: 20px;
+}
+
+/* The cards' 1px #eee inside edge for things that aren't cards (the bottom
+   nav pill and the Back pill), the same as card-surface draws: an outline
+   pulled 1px inside, so it takes no space. On keyboard focus it gives way to
+   the browser's own focus ring, as card-surface does. (card-surface writes
+   these out itself: a @utility can't @apply another one.) */
+@utility hairline-edge {
+    outline: 1px solid var(--color-border);
+    outline-offset: -1px;
+
+    &:focus-visible {
+        outline: auto;
+        outline-offset: 0;
     }
 }

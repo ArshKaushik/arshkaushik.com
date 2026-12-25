@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { heroTagline, identity } from "@/lib/content";
 import ExperimentsGrid from "@/components/experiments/ExperimentsGrid";
+import Footer from "@/components/sections/Footer";
 
 const title = `Experiments | ${identity.name}`;
 // No Experiments copy yet, so the site tagline stands in until there is.
@@ -34,15 +35,18 @@ export const metadata: Metadata = {
 // 1138:74980), not the centered 600px column. 900px and up it sits flush
 // against the sidebar with a 40px right gutter; below that, 16px each side
 // like PageColumn's mobile tier, and pb-44 to clear the bottom nav pill.
-// The rails are an after: layer, as in PageColumn, so the cards' white
-// backgrounds can't cover them.
+// No dashed rails since the 2026 refresh (same as Home and About); each card
+// draws its own edge (card-surface, see ExperimentCard.tsx). The footer
+// follows the grid at Home's 64px gap (gap-16), or sits at the bottom of the
+// window if the grid is ever shorter than it (see Footer.tsx).
 export default function ExperimentsPage() {
     return (
         <main
             id="content"
-            className="relative mx-4 flex min-h-screen min-w-0 flex-1 flex-col items-start pt-10 pb-44 after:pointer-events-none after:absolute after:inset-0 after:content-[''] after:dashed after:dash-x min-[900px]:mr-10 min-[900px]:ml-0 min-[900px]:pb-10"
+            className="mx-4 flex min-h-screen min-w-0 flex-1 flex-col items-start gap-16 pt-10 pb-44 min-[900px]:mr-10 min-[900px]:ml-0 min-[900px]:pb-10"
         >
             <ExperimentsGrid />
+            <Footer />
         </main>
     );
 }

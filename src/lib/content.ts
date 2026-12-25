@@ -59,10 +59,17 @@ export const pageNavLinks: { label: string; href: string }[] = [
 export const heroTagline =
     "Solving the problem behind the stated problem through design & engineering";
 
-export const stats: { label: string; value: string; width?: string }[] = [
-    { label: "Best lift", value: "Support tickets -50%" },
-    { label: "Builds with", value: "Figma + Next.js", width: "min-[600px]:w-[192px]" },
-    { label: "Ownership", value: "End-to-end", width: "min-[600px]:w-[168px]" }
+// Two lines, as Figma breaks it; Hero puts a line break between them from
+// 600px up and lets phones wrap naturally.
+export const heroIntro = [
+    "From figuring out what to build and why, to bringing it into production,",
+    "I focus on simplicity, practicality, and craft.",
+];
+
+export const stats: { label: string; value: string }[] = [
+    { label: "Based in", value: "New York City" },
+    { label: "Experience", value: `${yearsOfExperience}+ years` },
+    { label: "Previously", value: "Precisely, Zomato" },
 ];
 
 export const footerText = "© 2026";

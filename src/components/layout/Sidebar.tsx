@@ -8,10 +8,11 @@ import { currentPageHref } from "@/lib/nav";
 import NavLink from "@/components/ui/NavLink";
 import BottomNavPill from "./BottomNavPill";
 import PageNav from "./PageNav";
+import SidebarFade from "@/components/effects/sidebarFade/sidebarFade";
 
 export default function Sidebar() {
     const pathname = usePathname();
-    // On a case-study page below 900px, CaseStudyOverlay's own BackNav pill
+    // On a case-study page below 900px, the page's own BackNav pill
     // takes the bottom pill's exact spot (fixed bottom-5 left-1/2). The pill
     // isn't rendered there at all rather than left underneath by stacking
     // order (z-40 vs BackNav's z-50), which is fragile on real touch hardware.
@@ -51,7 +52,10 @@ export default function Sidebar() {
             <BottomNavPill hideBottomPill={isOverlayRoute} />
 
             {/* 900px and up: the sticky sidebar column. */}
-            <aside className="sticky top-0 z-40 hidden h-screen w-[260px] shrink-0 flex-col items-start justify-between gap-6 bg-page px-10 pt-11 pb-10 min-[900px]:flex">
+            <aside className="sticky top-0 z-40 hidden h-screen w-(--sidebar-w) shrink-0 flex-col items-start justify-between gap-6 px-10 py-10 min-[900px]:flex">
+                {/* Grey fill + blur that fade out to the right, so case-study
+                    cards fade under the sidebar (effects/sidebarFade). */}
+                <SidebarFade />
                 <Link
                     href="/"
                     className="flex flex-col items-start gap-2 whitespace-nowrap"
