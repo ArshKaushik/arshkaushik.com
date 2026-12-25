@@ -51,7 +51,7 @@ src/
 │   │   ├── default.tsx           #     slot fallback (renders nothing)
 │   │   └── (.)resume/            #     intercepts a Resume click → overlay over the current page
 │   ├── work/[slug]/              #   a case study page: PageColumn + CaseStudyDetail + Footer, prebuilt for each study,
-│   │                             #   + per-study opengraph-image.tsx (generated og:images ×3)
+│   │                             #   + per-study opengraph-image.tsx (generated og:images ×3, same layout as the root one)
 │   ├── resume/page.tsx           #   direct load / refresh / shared link to /resume: HomeContent behind ResumeOverlay, + metadata
 │   └── bland/                    #   an unlisted page (noindex, not linked from the site, no sidebar); self-contained:
 │                                 #   _components/, _content/ (copy as typed data), _lib/, its own share card
@@ -157,6 +157,7 @@ On `main`: the on-site résumé at `/resume` (desktop + mobile) on a shared `Ove
 - The sidebar fade: case-study cards slide under a fading, blurred sidebar instead of being cut at its edge, with the sidebar's width as one `--sidebar-w` token.
 - More project-level AI skills in `.agents/skills/` (the Impeccable skill was tried and removed).
 - No more dashed borders: the pills and skip link have the cards' edge with smoothed corners (`hairline-edge`), the 404 card uses `card-surface`, and the dashed utilities are removed. Case study body text comes from one `case-study-body` utility, and the case study details stack label-above-value on phones.
+- Share images in the 2026 design: the home og:image without rails or box, and the three case study og:images in the same left-aligned layout (name, serif title, subtitle).
 - 4× lossless WebP thumbnails and design system card images, the hand cursor on links and buttons in every browser, and images that can't be dragged out of the page.
 
 **Testing on a phone:** run `pnpm dev`, put the phone on the same Wi-Fi and open `http://Arsh-Nimbus-3.local:<port>` (the Mac's Bonjour name) or the "Network" IP address `pnpm dev` prints. Both are allowed via `allowedDevOrigins` in `next.config.ts`; without that, pages load but in-app navigation silently does nothing.
