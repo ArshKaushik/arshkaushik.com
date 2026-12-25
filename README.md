@@ -72,8 +72,10 @@ src/
 │   │                             #   ResumeExperience, ResumeEducation, ResumeSkills; ResumeOverlay puts it in Overlay
 │   ├── motion/                   #   JavaScript-driven motion, one folder per interaction (engine + settings.ts of tunables):
 │   │   └── pageNavSwitch/        #     DotEngine.ts (the sidebar page-link dot) + settings.ts (every duration, distance, curve)
-│   └── effects/particleScroll/   #   Sand reveal (on for the résumé, via Overlay's particleReveal): particleScroll.tsx (React wrapper),
-│                                  #   snapshot.ts (card → image via modern-screenshot), engine.ts (WebGL2 sand)
+│   └── effects/                  #   Visual effects, one folder each:
+│       ├── particleScroll/       #     Sand reveal (on for the résumé, via Overlay's particleReveal): particleScroll.tsx (React wrapper),
+│       │                         #     snapshot.ts (card → image via modern-screenshot), engine.ts (WebGL2 sand)
+│       └── sidebarFade/          #     The sidebar's fading fill + blur: sidebarFade.tsx + settings.ts (fill stops, blur, mask)
 └── lib/
     ├── content.ts                # Page copy (identity, nav, hero) as data
     ├── about.ts                  # About page copy — heading + paragraphs, verbatim from Figma
@@ -91,7 +93,6 @@ public/                           # Static assets — all of it referenced; noth
 ├── thumbnails/<study>.webp       #   Case-study thumbnails for the home cards, 3280×1892 lossless WebP (4× the 820×473 slot)
 ├── csAssets/<study>/             #   Point card images in whatIDid/ and impact/, named after each card,
 │                                 #   1920×1600 lossless WebP (4× the 480×400 slot)
-│                                 #   (folders for studies without assets yet hold a .gitkeep)
 ├── experiments/*.webp            #   Experiments card assets, 996×996 lossless WebP (exported before the 4× rule)
 ├── about/signature.svg           #   The About page's signature (vector, exported from Figma)
 ├── bland/                        #   Assets for app/bland/: lossless WebP at 1x/2x/3x per section, a video, the share cover
@@ -99,7 +100,8 @@ public/                           # Static assets — all of it referenced; noth
                                   #   close-line.svg (the enlarged-view close button on app/bland/)
 next.config.ts                    # PostHog reverse-proxy rewrites (/ingest/* -> PostHog US Cloud); dev-only
                                   #   allowedDevOrigins so a phone can load the dev server (see below)
-.agents/skills/                   # Project-level AI agent skills (animation/motion, UI guidance, portfolio review);
+.agents/skills/                   # Project-level AI agent skills (animation/motion, UI guidance and fixes, canvases,
+                                  #   taste/references, product photos and films, portfolio review);
 .claude/skills/                   #   symlinked into .claude/ so Claude Code picks them up
 .grok/skills/                     #   pd-portfolio-review symlinked for Grok too
 CLAUDE.md                         # Instructions for Claude Code in this repo (graphify, push checklist, 4× image assets, reuse over repetition)
@@ -113,9 +115,10 @@ CLAUDE.md                         # Instructions for Claude Code in this repo (g
 - **About page** — `/about`, reached from the sidebar's Index / Experiments / About switcher (the current page shows as active). It shares its building blocks with the home page (`PageColumn`, `DisplayHeading`, `Footer`), so the two pages can't drift apart visually. Desktop and mobile layouts both match the Figma design.
 - **Bottom nav pill with a native dropdown** — below 900px the sidebar becomes one pill: your name (links home) plus the current page with an up/down icon. Tapping that opens the OS's own picker (the system menu on iOS) listing every sidebar link. It's a transparent native `<select>` over the designed label, so it's accessible by default; external links open in a new tab, with a same-tab fallback if a pop-up blocker refuses.
 - **Experiments page** — `/experiments`, a grid of square cards 16px apart (each at least 380px, reflowing to one per row on a phone) built from Figma. The content is a hand-maintained list in `src/lib/experiments.ts`: drop a file into `public/experiments/`, add an `{ src, alt }` line, and optionally a `cardColor` (white by default). Images render as `<img>`, `.mp4`/`.webm` as a muted looping video. Each card is a `card-surface` (see below) with its image 24px inside, its corners smoothed to match. Assets are lossless WebP, pixel-identical to the PNG exports at about half the size.
-- **Case study pages** — each study is a normal page at `/work/<slug>`, prebuilt at deploy time, in the same 600px column as Home and About, so a card click, a refresh and a shared link all land on the same page. (It used to open as a modal over the home page; see the superseded docs below.) "What I did" and "Impact" become a row of cards once every point in the section has an image, and stay plain text until then. The row scrolls sideways: cards slide away under the sidebar on the left, each one snaps to the column's left edge, and the last one ends on the column's right edge. The row takes keyboard focus, so arrow keys scroll it too.
+- **Case study pages** — each study is a normal page at `/work/<slug>`, prebuilt at deploy time, in the same 600px column as Home and About, so a card click, a refresh and a shared link all land on the same page. (It used to open as a modal over the home page; see the superseded docs below.) "What I did" and "Impact" become a row of cards once every point in the section has an image, and stay plain text until then. The row scrolls sideways: from 900px it reaches under the sidebar, so cards fade out beneath the sidebar's gradient and blur instead of being cut at its edge, each one snaps to the column's left edge, and the last one ends on the column's right edge. The row takes keyboard focus, so arrow keys scroll it too.
 - **On-site résumé** — the nav's Resume link opens the résumé at `/resume` as an overlay over the current page (`Overlay`), instead of a Google Drive PDF; a refresh or shared link shows it over the home page. Two designs from one set of components: a stacked, 14px mobile layout below 900px, and the desktop "paper" sheet above it, designed at 724px and displayed at 800px with CSS `zoom` so it keeps its layout. The copy lives in `src/lib/resume.ts`.
-- **Design tokens** — colours and fonts are defined once in `globals.css` (`@theme`) and referenced everywhere.
+- **Design tokens** — colours, fonts and the sidebar's width (`--sidebar-w`, read by the sidebar, the card row and the right gutter) are defined once in `globals.css` (`@theme`) and referenced everywhere.
+- **Sidebar fade** — the sidebar's grey fill fades out to the right (Figma's gradient, with its tail eased so it doesn't leave a line over dark images), with a blur behind it standing in for Figma's progressive blur: CSS can't vary blur strength, so one 4px blur is faded out by a mask. Every value lives in `src/components/effects/sidebarFade/settings.ts`.
 - **Card surfaces with smoothed corners** — one `card-surface` utility styles every card (home, case-study points, Experiments): white fill, a 1px #eee edge drawn as an inside outline (it takes no space and runs over edge-to-edge images, like Figma's inside stroke), 12px corners and the clip. On keyboard focus the edge gives way to the browser's focus ring. Figma smooths the corners by 60%; CSS has no such setting, so `corner-shape: superellipse()` with a slightly larger radius stands in, both values fitted against Figma's own curve at 4×. Browsers without `corner-shape` (Safari and Firefox, for now) draw plain rounded corners.
 - **Custom dashed hairlines** — the design's exact dash rhythm isn't achievable with `border-dashed`, so it's painted with a small gradient-based utility system. The page rails went in the 2026 refresh, so today it draws the bottom nav pill, the Back pill, the skip link and the 404 card. Walkthrough in [`docs/dashed-borders.md`](docs/dashed-borders.md).
 - **Page-link dot micro-interaction** — in the sidebar, a small black dot carries the "active" black from the old page link to the new one: it drains the old link, arcs left, knocks and inks the new link, then fades. It plays on click, keyboard and back/forward, and a hover mid-trip is honoured when the trip ends. Built with the Web Animations API (transform / opacity / clip-path only, no library); every number lives in `src/components/motion/pageNavSwitch/settings.ts`. The dot's steps are chained, each starting the moment the one before ends, because Safari (since the macOS 27.3 update) hides every animation on an element while one stacked on top is still waiting out its delay. Step-by-step walkthrough with screen recordings in [`docs/motion/pageNavSwitch.md`](docs/motion/pageNavSwitch.md).
@@ -150,7 +153,9 @@ On `main`: the on-site résumé at `/resume` (desktop + mobile) on a shared `Ove
 
 - The sidebar page-link dot micro-interaction, a new `src/components/motion/` home for JavaScript-driven motion (engine + tunable settings per interaction), and `learn/` renamed to `docs/` with a `docs/motion/` section. The dot's steps are now chained so it stays visible in Safari.
 - The 2026 refresh of Home, About and Experiments from the new Figma design: a narrower 200px sidebar, no dashed rails or white boxes, a new intro line and stats on Home, `card-surface` cards with smoothed corners, and a footer that sits at the bottom of short pages.
-- Case studies as full pages instead of the modal. The design system study has its card images; the other two show What I did and Impact as text until theirs are ready.
+- Case studies as full pages instead of the modal, with card images for all three studies (design system, connector configuration and command line).
+- The sidebar fade: case-study cards slide under a fading, blurred sidebar instead of being cut at its edge, with the sidebar's width as one `--sidebar-w` token.
+- More project-level AI skills in `.agents/skills/` (the Impeccable skill was tried and removed).
 - 4× lossless WebP thumbnails and design system card images, the hand cursor on links and buttons in every browser, and images that can't be dragged out of the page.
 
 **Testing on a phone:** run `pnpm dev`, put the phone on the same Wi-Fi and open `http://Arsh-Nimbus-3.local:<port>` (the Mac's Bonjour name) or the "Network" IP address `pnpm dev` prints. Both are allowed via `allowedDevOrigins` in `next.config.ts`; without that, pages load but in-app navigation silently does nothing.
