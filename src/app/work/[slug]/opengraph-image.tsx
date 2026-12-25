@@ -19,6 +19,10 @@ export default async function OpenGraphImage({
     const { slug } = await params;
     const study = caseStudies.find((c) => c.slug === slug);
     const fonts = await loadOgFonts();
+    // Same layout as the home share image (src/app/opengraph-image.png, the
+    // 2026 design): grey page, no rails or box, everything left-aligned at
+    // 168px. Name at the top, the title in the serif in the middle, the
+    // subtitle at the bottom, both small lines in the grey secondary text.
     return new ImageResponse(
         (
             <div
@@ -26,47 +30,29 @@ export default async function OpenGraphImage({
                     width: "100%",
                     height: "100%",
                     display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
+                    flexDirection: "column",
+                    justifyContent: "space-between",
+                    padding: "64px 168px",
                     backgroundColor: "#f4f4f4",
                     fontFamily: fonts.sans ? "Geist" : undefined,
                 }}
             >
+                <div style={{ display: "flex", fontSize: 22, lineHeight: 1.3, color: "#6f6f6f" }}>
+                    {`${identity.name} · Case study`}
+                </div>
                 <div
                     style={{
                         display: "flex",
-                        flexDirection: "column",
-                        gap: 28,
-                        width: 1048,
-                        padding: "72px 80px",
-                        backgroundColor: "#ffffff",
-                        border: "2px dashed #d8d8d8",
+                        fontSize: 80,
+                        lineHeight: 1.3,
+                        color: "#000000",
+                        fontFamily: fonts.serif ? "Instrument Serif" : undefined,
                     }}
                 >
-                    <div style={{ display: "flex", fontSize: 28, color: "#767676" }}>
-                        {`${identity.name} · Case study`}
-                    </div>
-                    <div
-                        style={{
-                            display: "flex",
-                            fontSize: 60,
-                            lineHeight: 1.15,
-                            color: "#000000",
-                            fontFamily: fonts.serif ? "Instrument Serif" : undefined,
-                        }}
-                    >
-                        {study?.title ?? "Selected work"}
-                    </div>
-                    <div
-                        style={{
-                            display: "flex",
-                            fontSize: 26,
-                            lineHeight: 1.4,
-                            color: "#767676",
-                        }}
-                    >
-                        {study?.subtitle ?? "arshkaushik.com"}
-                    </div>
+                    {study?.title ?? "Selected work"}
+                </div>
+                <div style={{ display: "flex", fontSize: 22, lineHeight: 1.3, color: "#6f6f6f" }}>
+                    {study?.subtitle ?? "arshkaushik.com"}
                 </div>
             </div>
         ),
