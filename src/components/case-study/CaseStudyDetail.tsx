@@ -167,11 +167,11 @@ function PointsSection({
         );
     }
 
-    // Cards: the heading inset like the other sections, 16px, then the strip.
+    // Cards: the heading (inset like the other sections, with the row's
+    // scroll buttons), 16px, then the strip. CardStrip draws both.
     return (
         <section className="flex w-full flex-col gap-4">
-            <h2 className="px-6 text-[20px] text-textPrimary">{heading}</h2>
-            <CardStrip label={heading}>
+            <CardStrip heading={heading}>
                 {points.map((point) => (
                     <PointCard key={point.lead} point={point} />
                 ))}
