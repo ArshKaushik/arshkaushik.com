@@ -83,7 +83,7 @@ export default function CaseStudyDetail({ study }: { study: CaseStudy }) {
             </div>
 
             {/* Company / context paragraph (same across studies). */}
-            <p className="w-full px-6 case-study-body text-textSecondaryPage">
+            <p className="w-full px-6 text-[12px] leading-[16px] text-textSecondaryPage">
                 {renderInline(study.context)}
             </p>
 
