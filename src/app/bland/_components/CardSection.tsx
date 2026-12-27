@@ -1,6 +1,5 @@
 import type { CardSectionData } from "../_content/types";
-import Column from "./Column";
-import SectionHeader from "./SectionHeader";
+import CardRow from "./CardRow";
 import ProofCard, { cardWidth } from "./ProofCard";
 
 // A card section (2, 4, 5 and 6): its header in the 600px Column, then the
@@ -19,7 +18,11 @@ import ProofCard, { cardWidth } from "./ProofCard";
 //
 // It's a keyboard-focusable region (tabIndex 0) so arrow keys can scroll it,
 // named after the section for screen readers. The scrollbar is hidden to
-// match Figma; trackpads, touch, shift + wheel and the keyboard still scroll.
+// match Figma; trackpads, touch, shift + wheel and the keyboard still scroll,
+// and with a mouse or trackpad the chevron buttons on the subtitle's line
+// move it a card at a time. CardRow (a client component) holds the header,
+// the buttons and the row; this file stays on the server and works out the
+// layout values, the fade and the cards.
 //
 // Cards stretch to the tallest one in the row (items-stretch), so a row
 // reads as one even line on a phone, where card height follows the text.
@@ -48,33 +51,28 @@ export default function CardSection({ section }: { section: CardSectionData }) {
     const end = `max(0px, calc(100% - ${edge} - ${cardWidth}))`;
     return (
         <section className="flex w-full flex-col items-start pb-6">
-            <Column>
-                <SectionHeader title={section.title} subtitle={section.subtitle} />
-            </Column>
-            <div className="relative w-full">
-                <div
-                    tabIndex={0}
-                    role="region"
-                    aria-label={section.title}
-                    className="flex w-full snap-x snap-mandatory items-stretch gap-4 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-                    // Inline styles, not Tailwind classes: the values are
-                    // built from variables, which Tailwind can't see.
-                    style={{
-                        paddingLeft: edge,
-                        paddingRight: end,
-                        scrollPaddingLeft: edge,
-                    }}
-                >
-                    {section.cards.map((card) => (
-                        <ProofCard key={card.title} card={card} />
-                    ))}
-                </div>
-                <div
-                    aria-hidden
-                    className="pointer-events-none absolute inset-y-0 right-0 hidden w-[min(152px,10.56vw)] min-[640px]:block"
-                    style={{ backgroundImage: fade }}
-                />
-            </div>
+            <CardRow
+                title={section.title}
+                subtitle={section.subtitle}
+                // Inline styles, not Tailwind classes: the values are built
+                // from variables, which Tailwind can't see.
+                rowStyle={{
+                    paddingLeft: edge,
+                    paddingRight: end,
+                    scrollPaddingLeft: edge,
+                }}
+                fade={
+                    <div
+                        aria-hidden
+                        className="pointer-events-none absolute inset-y-0 right-0 hidden w-[min(152px,10.56vw)] min-[640px]:block"
+                        style={{ backgroundImage: fade }}
+                    />
+                }
+            >
+                {section.cards.map((card) => (
+                    <ProofCard key={card.title} card={card} />
+                ))}
+            </CardRow>
         </section>
     );
 }
