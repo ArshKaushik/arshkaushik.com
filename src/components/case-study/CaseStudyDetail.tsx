@@ -1,4 +1,9 @@
-import type { CaseStudy, CaseStudyPoint } from "@/lib/case-studies";
+import type {
+    CaseStudy,
+    CaseStudyPoint,
+    CaseStudySection,
+} from "@/lib/case-studies";
+import AddonAsset from "@/components/case-study/AddonAsset";
 import DisplayHeading from "@/components/ui/DisplayHeading";
 import CardStrip from "@/components/ui/CardStrip";
 
@@ -51,7 +56,24 @@ const renderInline = (s: string): React.ReactNode => {
 // column; the card strips start at the column's edge and run out past it.
 // 40px between blocks. Body copy on the grey page is textSecondaryPage; copy
 // inside the white cards is textSecondarySurface, as on the home cards.
+//
+// Add-on assets (types.ts) go below the section they name: addonsAfter(x)
+// sits after each section and renders that section's add-ons, if any, in
+// list order. They get the same 40px gap as everything else in the article.
+// The ones right after the hero are likely on screen as the page opens, so
+// they load straight away (priority) instead of lazily.
 export default function CaseStudyDetail({ study }: { study: CaseStudy }) {
+    const addonsAfter = (section: CaseStudySection) =>
+        study.addons
+            ?.filter((addon) => addon.after === section)
+            .map((addon, i) => (
+                <AddonAsset
+                    key={`${section}-${i}`}
+                    addon={addon}
+                    priority={section === "hero"}
+                />
+            ));
+
     return (
         <article className="flex w-full flex-col items-start gap-10">
             {/* Hero: title + summary, then the details rows. */}
@@ -81,27 +103,34 @@ export default function CaseStudyDetail({ study }: { study: CaseStudy }) {
                     ))}
                 </dl>
             </div>
+            {addonsAfter("hero")}
 
             {/* Company / context paragraph (same across studies). */}
             <p className="w-full px-6 text-[12px] leading-[16px] text-textSecondaryPage">
                 {renderInline(study.context)}
             </p>
+            {addonsAfter("context")}
 
             <Section heading="The Problem">
                 <Body>{study.problem}</Body>
             </Section>
+            {addonsAfter("problem")}
 
             <Section heading="The Real Problem">
                 <Body>{study.realProblem}</Body>
             </Section>
+            {addonsAfter("realProblem")}
 
             <PointsSection heading="What I did" points={study.whatIDid} />
+            {addonsAfter("whatIDid")}
 
             <PointsSection heading="Impact" points={study.impact} />
+            {addonsAfter("impact")}
 
             <Section heading="The Hardest Call">
                 <Body>{study.hardestCall}</Body>
             </Section>
+            {addonsAfter("hardestCall")}
         </article>
     );
 }
