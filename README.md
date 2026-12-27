@@ -161,7 +161,7 @@ On `main`: the on-site résumé at `/resume` (desktop + mobile) on a shared `Ove
 - The sidebar fade: case-study cards slide under a fading, blurred sidebar instead of being cut at its edge, with the sidebar's width as one `--sidebar-w` token.
 - More project-level AI skills in `.agents/skills/` (the Impeccable skill was tried and removed).
 - No more dashed borders: the pills and skip link have the cards' edge with smoothed corners (`hairline-edge`), the 404 card uses `card-surface`, and the dashed utilities are removed. Case study body text comes from one `case-study-body` utility, and the case study details stack label-above-value on phones.
-- Chevron scroll buttons on the case study card rows, add-on assets between case study sections (the design system study opens with its documentation site and Storybook as two image sequences), and the company context paragraph at 12/16.
+- Chevron scroll buttons on the case study card rows and on /bland's card rows (copied into `app/bland/`, which stays self-contained; there they sit on each section's subtitle line), add-on assets between case study sections (the design system study opens with its documentation site and Storybook as two image sequences), and the company context paragraph at 12/16.
 - Share images in the 2026 design: the home og:image without rails or box, and the three case study og:images in the same left-aligned layout (name, serif title, subtitle).
 - 4× lossless WebP thumbnails and design system card images, the hand cursor on links and buttons in every browser, and images that can't be dragged out of the page.
 
