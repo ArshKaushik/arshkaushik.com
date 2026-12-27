@@ -73,4 +73,29 @@ export const designSystem: CaseStudy = {
     ],
     hardestCall:
         "Agentic speed was easy, agentic quality wasn't. The real risk was AI pushing unstructured code straight to production. As the org formalized the experience-engineer role, I leaned on pairing designers with the embedded UI engineer to build genuine front-end fluency, and held the system to review gates — so we moved fast without shipping code we couldn't stand behind.",
+    addons: [
+        {
+            after: "hero",
+            kind: "sequence",
+            frames: [
+                "/csAssets/designSystem/addon-assets/design-system/addon-asset-1.webp",
+                "/csAssets/designSystem/addon-assets/design-system/addon-asset-2.webp",
+                "/csAssets/designSystem/addon-assets/design-system/addon-asset-3.webp",
+                "/csAssets/designSystem/addon-assets/design-system/addon-asset-4.webp",
+                "/csAssets/designSystem/addon-assets/design-system/addon-asset-5.webp",
+                "/csAssets/designSystem/addon-assets/design-system/addon-asset-6.webp",
+            ],
+            alt: "The Apex design system documentation site: overview, component picker, buttons, data table, canvas and AI chat pages.",
+        },
+        {
+            after: "hero",
+            kind: "sequence",
+            frames: [
+                "/csAssets/designSystem/addon-assets/storybook/addon-asset-1.webp",
+                "/csAssets/designSystem/addon-assets/storybook/addon-asset-2.webp",
+                "/csAssets/designSystem/addon-assets/storybook/addon-asset-3.webp",
+            ],
+            alt: "Apex components in Storybook: the button docs, a data table playground and the internationalization guide.",
+        },
+    ],
 };
