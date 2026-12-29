@@ -69,7 +69,8 @@ src/
 │   │                             #   DisplayHeading (40px serif h1)
 │   ├── experiments/              #   ExperimentsGrid (auto-fill grid of ≥380px squares) + ExperimentCard (one square card, image or looping video)
 │   ├── case-study/               #   CaseStudyDetail (the study: hero, details, sections, and the What I did / Impact point cards),
-│   │                             #   AddonAsset + AddonSequence (images, videos and GIF-like image sequences between sections)
+│   │                             #   AddonAsset + AddonSequence + AddonVideo (images, videos and GIF-like image sequences between sections)
+│   ├── sound/                    #   click.ts: the soft click on the sidebar page links, synthesised with Web Audio (no sound file)
 │   ├── resume/                   #   The résumé sheet, one file per Figma layer: Resume, ResumeHeader, ResumeSection,
 │   │                             #   ResumeExperience, ResumeEducation, ResumeSkills; ResumeOverlay puts it in Overlay
 │   ├── motion/                   #   JavaScript-driven motion, one folder per interaction (engine + settings.ts of tunables):
@@ -95,7 +96,8 @@ public/                           # Static assets — all of it referenced; noth
 ├── thumbnails/<study>.webp       #   Case-study thumbnails for the home cards, 3280×1892 lossless WebP (4× the 820×473 slot)
 ├── csAssets/<study>/             #   Point card images in whatIDid/ and impact/, named after each card,
 │                                 #   1920×1600 lossless WebP (4× the 480×400 slot); add-on assets in addon-assets/,
-│                                 #   3760×2480 lossless WebP (4× the 940×620 slot)
+│                                 #   3760×2480 lossless WebP (4× the 940×620 slot); add-on videos are 1880×1240 H.264 MP4
+│                                 #   with a 3760×2480 poster, one folder per video (e.g. versionManagement/demo/)
 ├── experiments/*.webp            #   Experiments card assets, 996×996 lossless WebP (exported before the 4× rule)
 ├── about/signature.svg           #   The About page's signature (vector, exported from Figma)
 ├── bland/                        #   Assets for app/bland/: lossless WebP at 1x/2x/3x per section, a video, the share cover
@@ -104,10 +106,14 @@ public/                           # Static assets — all of it referenced; noth
 next.config.ts                    # PostHog reverse-proxy rewrites (/ingest/* -> PostHog US Cloud); dev-only
                                   #   allowedDevOrigins so a phone can load the dev server (see below)
 .agents/skills/                   # Project-level AI agent skills (animation/motion, UI guidance and fixes, canvases,
-                                  #   taste/references, product photos and films, portfolio review);
-.claude/skills/                   #   symlinked into .claude/ so Claude Code picks them up
+                                  #   taste/references, product photos and films, portfolio review, graphify, UI redline
+                                  #   walkthroughs); Codex reads them from here
+.claude/skills/                   #   mostly symlinked into .claude/ so Claude Code picks them up (ui-redline-walkthrough is a copy)
 .grok/skills/                     #   pd-portfolio-review symlinked for Grok too
-CLAUDE.md                         # Instructions for Claude Code in this repo (graphify, push checklist, 4× image assets, reuse over repetition)
+AGENTS.md                         # Instructions for any AI coding agent in this repo (graphify, push checklist, 4× image assets,
+                                  #   reuse over repetition, working style, dev server, /bland isolation); Codex reads it directly
+CLAUDE.md                         # Just `@AGENTS.md`, so Claude Code follows the same instructions
+.codex/config.toml                # Codex settings for this project: the Playwright MCP server
 ```
 
 **Mental model:** `app/` = pages & routing · `components/` = reusable building blocks · `lib/` = content/data · `docs/` = write-ups.
@@ -119,7 +125,8 @@ CLAUDE.md                         # Instructions for Claude Code in this repo (g
 - **Bottom nav pill with a native dropdown** — below 900px the sidebar becomes one pill: your name (links home) plus the current page with an up/down icon. Tapping that opens the OS's own picker (the system menu on iOS) listing every sidebar link. It's a transparent native `<select>` over the designed label, so it's accessible by default; external links open in a new tab, with a same-tab fallback if a pop-up blocker refuses.
 - **Experiments page** — `/experiments`, a grid of square cards 16px apart (each at least 380px, reflowing to one per row on a phone) built from Figma. The content is a hand-maintained list in `src/lib/experiments.ts`: drop a file into `public/experiments/`, add an `{ src, alt }` line, and optionally a `cardColor` (white by default). Images render as `<img>`, `.mp4`/`.webm` as a muted looping video. Each card is a `card-surface` (see below) with its image 24px inside, its corners smoothed to match. Assets are lossless WebP, pixel-identical to the PNG exports at about half the size.
 - **Case study pages** — each study is a normal page at `/work/<slug>`, prebuilt at deploy time, in the same 600px column as Home and About, so a card click, a refresh and a shared link all land on the same page. (It used to open as a modal over the home page; see the superseded docs below.) "What I did" and "Impact" become a row of cards once every point in the section has an image, and stay plain text until then. The row scrolls sideways: from 900px it reaches under the sidebar, so cards fade out beneath the sidebar's gradient and blur instead of being cut at its edge, each one snaps to the column's left edge, and the last one ends on the column's right edge. The row takes keyboard focus, so arrow keys scroll it too, and with a mouse or trackpad two chevron buttons on its heading move it one card at a time (grey at either end; hidden on touch screens, where swiping does the job).
-- **Add-on assets** — a study can show extra visuals between any two sections: an image, a muted looping video, or a sequence of images played in turn like a GIF. Each entry in a study's `addons` list names the section it sits below (`after: "hero"`, `"whatIDid"`…); several with the same `after` stack in list order. They're 940×620 at most, centred on the column and reaching past it on wide screens, column width on phones. Add-ons right after the hero load straight away; the rest load as they near the screen.
+- **Add-on assets** — a study can show extra visuals between any two sections: an image, a muted looping video, or a sequence of images played in turn like a GIF. Each entry in a study's `addons` list names the section it sits below (`after: "hero"`, `"whatIDid"`…); several with the same `after` stack in list order. They're 940×620 at most, centred on the column and reaching past it on wide screens, column width on phones. Add-ons right after the hero load straight away; the rest load as they near the screen. A video can hold on its last frame between loops (`loopDelayMs`, 2s on the command line study's two version management videos). Browsers only pause off-screen videos they started themselves, so `AddonVideo` pauses and resumes these itself: off screen, in another tab or app, and after Back restores the page (Safari otherwise left them frozen).
+- **Sidebar click sound** — the sidebar's page links play a quiet, soft mechanical click on desktop. It's synthesised in the browser with Web Audio (a short filtered noise burst, recreating Kenney's CC0 `mouseclick1.ogg`), so there's no sound file to load; every value lives in `src/components/sound/click.ts`. Not on phones yet.
 - **On-site résumé** — the nav's Resume link opens the résumé at `/resume` as an overlay over the current page (`Overlay`), instead of a Google Drive PDF; a refresh or shared link shows it over the home page. Two designs from one set of components: a stacked, 14px mobile layout below 900px, and the desktop "paper" sheet above it, designed at 724px and displayed at 800px with CSS `zoom` so it keeps its layout. The copy lives in `src/lib/resume.ts`.
 - **Design tokens** — colours, fonts and the sidebar's width (`--sidebar-w`, read by the sidebar, the card row and the right gutter) are defined once in `globals.css` (`@theme`) and referenced everywhere.
 - **Sidebar fade** — the sidebar's grey fill fades out to the right (Figma's gradient, with its tail eased so it doesn't leave a line over dark images), with a blur behind it standing in for Figma's progressive blur: CSS can't vary blur strength, so one 4px blur is faded out by a mask. Every value lives in `src/components/effects/sidebarFade/settings.ts`.
@@ -164,6 +171,9 @@ On `main`: the on-site résumé at `/resume` (desktop + mobile) on a shared `Ove
 - Chevron scroll buttons on the case study card rows and on /bland's card rows (copied into `app/bland/`, which stays self-contained; there they sit on each section's subtitle line), add-on assets between case study sections (the design system study opens with its documentation site and Storybook as two image sequences), and the company context paragraph at 12/16.
 - Share images in the 2026 design: the home og:image without rails or box, and the three case study og:images in the same left-aligned layout (name, serif title, subtitle).
 - 4× lossless WebP thumbnails and design system card images, the hand cursor on links and buttons in every browser, and images that can't be dragged out of the page.
+- Two version management videos on the command line case study (after the hero and after The Real Problem), each pausing 2s between loops, with fixes so they keep looping in Safari after switching apps or going Back.
+- A soft click sound on the sidebar page links (desktop).
+- Agent instructions shared with Codex through `AGENTS.md` (with `CLAUDE.md` importing it), a project `.codex/config.toml` for Playwright, and the ui-redline-walkthrough skill for Claude and Codex.
 
 **Testing on a phone:** run `pnpm dev`, put the phone on the same Wi-Fi and open `http://Arsh-Nimbus-3.local:<port>` (the Mac's Bonjour name) or the "Network" IP address `pnpm dev` prints. Both are allowed via `allowedDevOrigins` in `next.config.ts`; without that, pages load but in-app navigation silently does nothing.
 

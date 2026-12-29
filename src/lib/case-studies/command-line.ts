@@ -76,4 +76,22 @@ export const commandLine: CaseStudy = {
     ],
     hardestCall:
         "Two fronts. Convincing the PM and engineers to leave the familiar table-style interface for new interaction patterns took repeated discussion and a clear UX rationale. Harder still was the technical climb: to design version management honestly, I had to understand how it actually works under the hood — which files change, what dependencies break, how the process runs — sitting with engineers until the system model was mine, not theirs. That depth is exactly what let me build the dashboard rather than just mock it.",
+    addons: [
+        {
+            after: "hero",
+            kind: "video",
+            src: "/csAssets/commandLine/addon-assets/versionManagement/demo/video.mp4",
+            poster: "/csAssets/commandLine/addon-assets/versionManagement/demo/poster.webp",
+            loopDelayMs: 2000,
+            alt: "Version management demo: updating a data agent from the Agents table, with its dependent services shown before the update.",
+        },
+        {
+            after: "realProblem",
+            kind: "video",
+            src: "/csAssets/commandLine/addon-assets/versionManagement/designEvolution/video.mp4",
+            poster: "/csAssets/commandLine/addon-assets/versionManagement/designEvolution/poster.webp",
+            loopDelayMs: 2000,
+            alt: "How the version management design evolved, ending on the update dialog with its dependent services and impact analysis.",
+        },
+    ],
 };
