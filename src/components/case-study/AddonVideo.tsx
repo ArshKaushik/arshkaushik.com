@@ -90,10 +90,14 @@ export default function AddonVideo({
         // so a restarted video stayed frozen on return. Chrome resumes them
         // all, which is why only Safari showed it.
         document.addEventListener("visibilitychange", update);
+        // Coming back with Back from another site can restore this page as
+        // it was, video paused; check again then too.
+        window.addEventListener("pageshow", update);
         video.addEventListener("ended", restartLater);
         return () => {
             observer.disconnect();
             document.removeEventListener("visibilitychange", update);
+            window.removeEventListener("pageshow", update);
             video.removeEventListener("ended", restartLater);
             window.clearTimeout(timer);
         };
