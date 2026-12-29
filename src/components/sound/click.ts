@@ -24,19 +24,7 @@ const SEED = 15;
 
 type Band = { frequency: number; q: number; gain: number };
 
-type ClickRecipe = {
-    tick: Band & { seconds: number };
-    burstSeconds: number;
-    rings: Band[];
-    // Lifts the raw mix to the intended loudness (measured once per recipe).
-    level: number;
-    // Holds full level until fadeStart, then fades to silence by fadeEnd
-    // (seconds), so quiet ringing doesn't trail on.
-    fadeStart: number;
-    fadeEnd: number;
-};
-
-const CLICK: ClickRecipe = {
+const CLICK = {
     tick: { frequency: 12000, q: 0.7, gain: 0.5, seconds: 0.0008 },
     burstSeconds: 0.003,
     rings: [
@@ -45,7 +33,11 @@ const CLICK: ClickRecipe = {
         { frequency: 8300, q: 6, gain: 1.0 },
         { frequency: 12000, q: 3, gain: 1.0 },
     ],
+    // Sets the loudness of the raw mix: worked out to match a quiet click's
+    // peak, then lowered to about 60% so it stays subtle.
     level: 0.147,
+    // Holds full level until fadeStart, then fades to silence by fadeEnd
+    // (seconds), so quiet ringing doesn't trail on.
     fadeStart: 0.008,
     fadeEnd: 0.016,
 };
@@ -115,7 +107,6 @@ function ring(
 }
 
 export function playClick() {
-    const recipe = CLICK;
     // Older browsers without Web Audio just stay silent.
     if (typeof window === "undefined" || !("AudioContext" in window)) return;
 
@@ -125,13 +116,13 @@ export function playClick() {
     // Everything goes through one master gain, which sets the level and does
     // the final fade-out.
     const master = ctx.createGain();
-    const level = VOLUME * recipe.level;
+    const level = VOLUME * CLICK.level;
     master.gain.setValueAtTime(level, now);
-    master.gain.setValueAtTime(level, now + recipe.fadeStart);
-    master.gain.linearRampToValueAtTime(0, now + recipe.fadeEnd);
+    master.gain.setValueAtTime(level, now + CLICK.fadeStart);
+    master.gain.linearRampToValueAtTime(0, now + CLICK.fadeEnd);
     master.connect(ctx.destination);
 
-    ring(ctx, noiseBurst(ctx, recipe.tick.seconds), master, recipe.tick, now);
-    const burst = noiseBurst(ctx, recipe.burstSeconds);
-    for (const r of recipe.rings) ring(ctx, burst, master, r, now);
+    ring(ctx, noiseBurst(ctx, CLICK.tick.seconds), master, CLICK.tick, now);
+    const burst = noiseBurst(ctx, CLICK.burstSeconds);
+    for (const r of CLICK.rings) ring(ctx, burst, master, r, now);
 }
