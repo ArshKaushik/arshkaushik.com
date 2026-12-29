@@ -1,0 +1,6 @@
+# Codex settings for this project only (Codex loads this because the repo is trusted).
+
+# Playwright browser automation, the same server Claude Code's Playwright plugin runs.
+[mcp_servers.playwright]
+command = "npx"
+args = ["@playwright/mcp@latest"]
