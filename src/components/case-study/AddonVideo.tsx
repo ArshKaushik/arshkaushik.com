@@ -16,7 +16,8 @@ import { useEffect, useRef } from "react";
 // calls play() to restart one, the browser leaves it running even when it's
 // scrolled away. So the delayed version also watches whether the video is on
 // screen: it pauses on the way out, resumes on the way back, and a restart
-// that comes due off screen waits until the video is back in view.
+// that comes due off screen waits until the video is back in view. Leaving
+// the tab or app counts as off screen too.
 export default function AddonVideo({
     src,
     poster,
@@ -53,18 +54,22 @@ export default function AddonVideo({
             play();
         };
 
+        // Seen = scrolled into view AND the page itself is showing (not
+        // another tab, a minimised window, or covered by another app).
+        const seen = () => onScreen && !document.hidden;
+
         const restartLater = () => {
             waiting = true;
             timer = window.setTimeout(() => {
                 waiting = false;
-                if (onScreen) restart();
+                if (seen()) restart();
                 else restartDue = true;
             }, loopDelayMs);
         };
 
-        const observer = new IntersectionObserver(([entry]) => {
-            onScreen = entry.isIntersecting;
-            if (!onScreen) {
+        // Runs whenever either half of seen() changes.
+        const update = () => {
+            if (!seen()) {
                 video.pause();
             } else if (restartDue) {
                 restartDue = false;
@@ -72,12 +77,23 @@ export default function AddonVideo({
             } else if (!waiting && video.paused && !video.ended) {
                 play();
             }
+        };
+
+        const observer = new IntersectionObserver(([entry]) => {
+            onScreen = entry.isIntersecting;
+            update();
         });
         observer.observe(video);
 
+        // Safari pauses videos while the page is out of sight and, like the
+        // off-screen case above, only resumes the ones it autoplayed itself,
+        // so a restarted video stayed frozen on return. Chrome resumes them
+        // all, which is why only Safari showed it.
+        document.addEventListener("visibilitychange", update);
         video.addEventListener("ended", restartLater);
         return () => {
             observer.disconnect();
+            document.removeEventListener("visibilitychange", update);
             video.removeEventListener("ended", restartLater);
             window.clearTimeout(timer);
         };
