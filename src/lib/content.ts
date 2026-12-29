@@ -73,3 +73,9 @@ export const stats: { label: string; value: string }[] = [
 ];
 
 export const footerText = "© 2026";
+
+// The footer's "v2.0 • 29th Dec, 2026". Both are updated by the AI agent on
+// every push to origin (see AGENTS.md): the version from the branch name, the
+// date as the day of the push, written YYYY-MM-DD (Footer formats it).
+export const siteVersion = "v2.0";
+export const lastUpdated = "2026-12-29";
