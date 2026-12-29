@@ -50,6 +50,7 @@ Rules:
 - **He edits comments and names himself.** Report stale or misleading comments instead of rewriting them, unless he asks.
 - **Visual quality comes first.** Any change that could visibly affect assets (image pipelines, compression, resizing, font rendering) needs his visual check before it's called done.
 - **Commit only when asked.**
+- **`TODO.md` is the one list of deferred work.** When Arsh puts something off ("later", "remember this", "not now"), or you offer something he doesn't decide on, add a row to the right table there: the next unused number, ⬜ or ⏸️, a short title, one line of context, today's date in Created, written like the footer ("29th Dec, 2026"). When an item gets done, set ✅ and fill in Done. Never renumber or delete rows; dropped ideas become 🚫 with the reason. Mention the change in your reply.
 - **AI-tool folders** (`.agents/`, `.claude/skills/`, `.cursor/` and the like) are committed as a public showcase of the tools used. Never gitignore them.
 
 ## Dev environment
