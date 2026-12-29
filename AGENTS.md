@@ -17,6 +17,10 @@ Rules:
 ## Git
 
 - Whenever the user asks to push to origin (e.g. "push origin", "push to origin", "commit and push"), FIRST update `README.md` to reflect what's being pushed (project structure, notable features, docs, status), THEN run `graphify update .` so the local knowledge graph matches the code being pushed — then commit and push. Never push without bringing the README up to date in the same push.
+- **Footer version and date, on every push to origin**, before the README step: update `siteVersion` and `lastUpdated` in `src/lib/content.ts` (shown in the footer as "v2.0 • 29th Dec, 2026").
+  - `siteVersion`: the version at the start of the current branch name, e.g. `v2.0` from `v2.0-structuralRefinement`. If the branch name has no version, ask Arsh instead of guessing.
+  - `lastUpdated`: today's date, the day of the push, as `YYYY-MM-DD` (the footer formats it).
+  - Commit this with the README update, then push. If both already match (a second push the same day on the same version), there's nothing to change.
 
 ## Image assets
 
@@ -46,6 +50,7 @@ Rules:
 - **He edits comments and names himself.** Report stale or misleading comments instead of rewriting them, unless he asks.
 - **Visual quality comes first.** Any change that could visibly affect assets (image pipelines, compression, resizing, font rendering) needs his visual check before it's called done.
 - **Commit only when asked.**
+- **`TODO.md` is the one list of deferred work.** When Arsh puts something off ("later", "remember this", "not now"), or you offer something he doesn't decide on, add a row to the right table there: the next unused number, ⬜ or ⏸️, a short title, one line of context, today's date in Created, written like the footer ("29th Dec, 2026"). When an item gets done, set ✅ and fill in Done. Never renumber or delete rows; dropped ideas become 🚫 with the reason. Mention the change in your reply.
 - **AI-tool folders** (`.agents/`, `.claude/skills/`, `.cursor/` and the like) are committed as a public showcase of the tools used. Never gitignore them.
 
 ## Dev environment

@@ -113,6 +113,7 @@ next.config.ts                    # PostHog reverse-proxy rewrites (/ingest/* ->
 AGENTS.md                         # Instructions for any AI coding agent in this repo (graphify, push checklist, 4× image assets,
                                   #   reuse over repetition, working style, dev server, /bland isolation); Codex reads it directly
 CLAUDE.md                         # Just `@AGENTS.md`, so Claude Code follows the same instructions
+TODO.md                           # The one list of deferred and open work: numbered tables by area, with status and dates
 .codex/config.toml                # Codex settings for this project: the Playwright MCP server
 ```
 
@@ -142,6 +143,7 @@ CLAUDE.md                         # Just `@AGENTS.md`, so Claude Code follows th
 - **Accessibility hardened** — real focus trap on the résumé dialog, correct heading outline (the home page keeps a "Selected work" heading for screen readers only), keyboard-scrollable card rows named after their section, keyboard-safe backdrop close, clean back-button history, branded 404.
 - **Same behavior in every browser** — links and enabled buttons always show the hand cursor, and images and videos can't be dragged out of the page (CSS for Chrome, Edge and Safari; `draggable={false}` for Firefox).
 - **Fully responsive, three tiers** — see [Responsive design](#responsive-design) below.
+- **Version in the footer** — the footer shows the site version and when it was last updated ("v2.0 • 29th Dec, 2026"), from `siteVersion` and `lastUpdated` in `src/lib/content.ts`. Agents update both on every push to origin: the version from the branch name, the date as the day of the push (see `AGENTS.md`).
 - **Analytics run production-only** — Clarity and PostHog no-op under `pnpm dev`, so local testing never pollutes real visitor data.
 
 ## Responsive design
@@ -171,8 +173,10 @@ On `main`: the on-site résumé at `/resume` (desktop + mobile) on a shared `Ove
 - Chevron scroll buttons on the case study card rows and on /bland's card rows (copied into `app/bland/`, which stays self-contained; there they sit on each section's subtitle line), add-on assets between case study sections (the design system study opens with its documentation site and Storybook as two image sequences), and the company context paragraph at 12/16.
 - Share images in the 2026 design: the home og:image without rails or box, and the three case study og:images in the same left-aligned layout (name, serif title, subtitle).
 - 4× lossless WebP thumbnails and design system card images, the hand cursor on links and buttons in every browser, and images that can't be dragged out of the page.
-- Two version management videos on the command line case study (after the hero and after The Real Problem), each pausing 2s between loops, with fixes so they keep looping in Safari after switching apps or going Back.
+- Two version management videos on the command line case study (after the hero and after The Real Problem; the design evolution cut is now 27s), each pausing 2s between loops, with fixes so they keep looping in Safari after switching apps or going Back.
 - A soft click sound on the sidebar page links (desktop).
+- The site version and last-updated date in the footer, kept current on every push.
+- `TODO.md`: one list of everything deferred or still open, which agents add to and tick off.
 - Agent instructions shared with Codex through `AGENTS.md` (with `CLAUDE.md` importing it), a project `.codex/config.toml` for Playwright, and the ui-redline-walkthrough skill for Claude and Codex.
 
 **Testing on a phone:** run `pnpm dev`, put the phone on the same Wi-Fi and open `http://Arsh-Nimbus-3.local:<port>` (the Mac's Bonjour name) or the "Network" IP address `pnpm dev` prints. Both are allowed via `allowedDevOrigins` in `next.config.ts`; without that, pages load but in-app navigation silently does nothing.
