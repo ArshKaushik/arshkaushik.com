@@ -5,6 +5,7 @@ import Link from "next/link";
 import { pageNavLinks } from "@/lib/content";
 import { DotEngine } from "@/components/motion/pageNavSwitch/DotEngine";
 import { navDotMotion as M } from "@/components/motion/pageNavSwitch/settings";
+import { playClick } from "@/components/sound/click";
 
 // The sidebar's page links (Index / Experiments / About) with the dot
 // micro-interaction: when the active page changes, a small black dot pulls the
@@ -59,6 +60,9 @@ export default function PageNav({ current }: { current: string }) {
                         data-page-link={link.href}
                         aria-current={active ? "page" : undefined}
                         className="group/link flex h-7 w-[120px] items-center whitespace-nowrap text-[12px]"
+                        // The click sound (src/components/sound/click.ts).
+                        // onClick also fires for Enter on a focused link.
+                        onClick={playClick}
                         onPointerEnter={(e) =>
                             engineRef.current?.hoverLink(
                                 link.href,
