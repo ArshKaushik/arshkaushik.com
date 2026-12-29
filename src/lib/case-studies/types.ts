@@ -35,14 +35,15 @@ export type CaseStudySection =
 // An add-on asset (Figma "addon-asset"): a visual between two sections.
 // Several with the same `after` stack one after another, in list order.
 // kind "image" is one still; "sequence" plays its frames in turn like a GIF
-// (2+ frames, each held frameMs, default 3000); "video" is a muted loop.
+// (2+ frames, each held frameMs, default 3000); "video" is a muted loop,
+// with loopDelayMs of pause on the last frame between loops (default none).
 export type CaseStudyAddon = {
     after: CaseStudySection;
     size?: "default"; // 940×620 at most; "mid" / "small" to come
     alt: string; // What it shows, for screen readers
 } & (
     | { kind: "image"; src: string }
-    | { kind: "video"; src: string; poster: string }
+    | { kind: "video"; src: string; poster: string; loopDelayMs?: number }
     | {
           kind: "sequence";
           frames: [string, string, ...string[]];

@@ -1,5 +1,6 @@
 import type { CaseStudyAddon } from "@/lib/case-studies";
 import AddonSequence from "@/components/case-study/AddonSequence";
+import AddonVideo from "@/components/case-study/AddonVideo";
 
 // An add-on asset (Figma "addon-asset", 1682:123888): a product shot, a
 // video, or a GIF-like sequence of images, placed between two case study
@@ -54,20 +55,13 @@ export default function AddonAsset({
                 />
             )}
 
-            {/* Muted, looping and inline, so browsers let it autoplay; they
-                also pause it while it's off screen. The poster shows until
-                it plays, and stays if autoplay is blocked (iPhone Low Power
-                Mode). It plays for everyone, reduced-motion included. */}
             {addon.kind === "video" && (
-                <video
+                <AddonVideo
                     src={addon.src}
                     poster={addon.poster}
-                    aria-label={addon.alt}
-                    autoPlay
-                    muted
-                    loop
-                    playsInline
-                    preload="metadata"
+                    alt={addon.alt}
+                    loopDelayMs={addon.loopDelayMs}
+                    priority={priority}
                     className={FILL}
                 />
             )}
